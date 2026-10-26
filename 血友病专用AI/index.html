@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>血友病AI助手</title>
+    <script src="../common/auth.js"></script>
+    <style>
+        :root {
+            --primary: #6C5CE7;
+            --primary-soft: #A29BFE;
+            --primary-bg: #F0EEFF;
+            --accent: #00B894;
+            --accent-bg: #E8FFF6;
+            --warn: #FDCB6E;
+            --warn-bg: #FFF9E6;
+            --danger: #E17055;
+            --bg: #F4F6FB;
+            --card: #FFFFFF;
+            --text: #1A1A2E;
+            --text2: #6B7280;
+            --text3: #9CA3AF;
+            --border: #E5E7EB;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+
+        /* 顶部导航 */
+        .header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 8px 12px;
+            height: 56px;
+            background: var(--card);
+            border-bottom: 1px solid var(--border);
+            flex-shrink: 0;
+            z-index: 50;
+        }
+
+        .back-btn, .user-btn {
+            width: 40px; height: 40px;
+            display: flex; align-items: center; justify-content: center;
+            background: none; border: none;
+            font-size: 1.1rem; color: var(--text);
+            cursor: pointer; border-radius: 12px;
+        }
+        .back-btn:active, .user-btn:active { background: var(--bg); }
+
+        .header-center {
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        .header-avatar {
+            width: 36px; height: 36px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), #a855f7);
+            display: flex; align-items: center; justify-content: center;
+            color: white; font-size: 0.95rem; flex-shrink: 0;
+        }
+
+        .header-info { display: flex; flex-direction: column; gap: 1px; }
+        .header-title { font-size: 0.92rem; font-weight: 700; }
+        .header-status {
+            font-size: 0.68rem; color: var(--accent); font-weight: 500;
+        }
+        .header-status::before {
+            content: ''; display: inline-block;
+            width: 6px; height: 6px; background: var(--accent);
+            border-radius: 50%; margin-right: 4px; vertical-align: middle;
+        }
+
+        /* 侧滑面板 */
+        .overlay {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.3);
+            z-index: 200; opacity: 0; pointer-events: none;
+            transition: opacity 0.3s;
+        }
+        .overlay.show { opacity: 1; pointer-events: auto; }
+
+        .side-panel {
+            position: fixed; top: 0; right: 0; bottom: 0;
+            width: min(320px, 85vw);
+            background: var(--card);
+            z-index: 210;
+            transform: translateX(100%);
+            transition: transform 0.35s cubic-bezier(.4,0,.2,1);
+            display: flex; flex-direction: column;
+            overflow-y: auto; -webkit-overflow-scrolling: touch;
+        }
+        .side-panel.open { transform: translateX(0); }
+
+        .panel-header {
+            display: flex; align-items: center; justify-content: space-between;
+            padding: 20px; border-bottom: 1px solid var(--border);
+        }
+
+        .panel-user-info { display: flex; align-items: center; gap: 12px; }
+
+        .panel-avatar {
+            width: 44px; height: 44px; border-radius: 50%;
+            background: var(--primary-bg);
+            display: flex; align-items: center; justify-content: center;
+            font-size: 1.1rem; color: var(--primary);
+        }
+
+        .panel-name { font-size: 1rem; font-weight: 700; }
+        .panel-phone { font-size: 0.78rem; color: var(--text3); margin-top: 2px; }
+
+        .panel-close {
+            width: 34px; height: 34px;
+            display: flex; align-items: center; justify-content: center;
+            background: var(--bg); border: none; border-radius: 50%;
+            font-size: 0.9rem; color: var(--text2); cursor: pointer;
+        }
+
+        .panel-body { flex: 1; padding: 20px; overflow-y: auto; }
+
+        .panel-section-title {
+            font-size: 0.76rem; font-weight: 600; color: var(--text3);
+            text-transform: uppercase; letter-spacing: 0.5px;
+            margin-bottom: 12px; display: flex; align-items: center; gap: 6px;
+        }
+
+        .health-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        .health-card {
+            background: var(--bg); border-radius: 14px; padding: 14px 12px;
+            display: flex; align-items: center; gap: 10px;
+        }
+
+        .hc-icon {
+            width: 38px; height: 38px; border-radius: 12px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.9rem; flex-shrink: 0;
+        }
+
+        .card-blue .hc-icon  { background: #E8F4FD; color: #3B82F6; }
+        .card-purple .hc-icon { background: #F0EEFF; color: var(--primary); }
+        .card-orange .hc-icon { background: #FFF3E0; color: #F59E0B; }
+        .card-green .hc-icon  { background: var(--accent-bg); color: var(--accent); }
+
+        .hc-info { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+        .hc-label { font-size: 0.7rem; color: var(--text3); }
+        .hc-value {
+            font-size: 0.95rem; font-weight: 700;
+            white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+        }
+
+        .injection-card { background: var(--bg); border-radius: 12px; padding: 14px; margin-top: 16px; }
+        .injection-info { font-size: 0.85rem; color: var(--text2); line-height: 1.5; }
+
+        /* 主内容区 */
+        .main {
+            flex: 1; display: flex; flex-direction: column;
+            min-height: 0; overflow: hidden;
+        }
+
+        /* 聊天区域 */
+        .chat-area {
+            flex: 1; overflow-y: auto; -webkit-overflow-scrolling: touch;
+            padding: 16px; min-height: 0;
+        }
+        .chat-area::-webkit-scrollbar { width: 0; }
+
+        /* 欢迎区 */
+        .welcome { text-align: center; padding: 24px 16px 28px; }
+
+        .welcome-avatar {
+            width: 64px; height: 64px; border-radius: 20px;
+            background: linear-gradient(135deg, var(--primary), #a855f7);
+            display: inline-flex; align-items: center; justify-content: center;
+            color: white; font-size: 1.6rem; margin-bottom: 16px;
+            box-shadow: 0 8px 24px rgba(108,92,231,0.25);
+        }
+
+        .welcome h2 { font-size: 1.15rem; font-weight: 700; margin-bottom: 8px; }
+
+        .welcome p {
+            font-size: 0.85rem; color: var(--text2);
+            line-height: 1.7; max-width: 280px; margin: 0 auto;
+        }
+
+        .welcome-tip {
+            display: inline-flex; align-items: center; gap: 6px;
+            margin-top: 14px; padding: 8px 14px;
+            background: var(--warn-bg); border-radius: 18px;
+            font-size: 0.7rem; color: #92700C;
+        }
+
+        /* 消息气泡 */
+        .bubble-wrap {
+            display: flex; margin-bottom: 16px;
+            animation: msgIn 0.3s ease;
+        }
+        .bubble-wrap.user { justify-content: flex-end; }
+
+        @keyframes msgIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .bubble-avatar {
+            width: 32px; height: 32px; border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.75rem; flex-shrink: 0; margin-top: 2px;
+        }
+        .bubble-avatar.ai {
+            background: linear-gradient(135deg, var(--primary), #a855f7);
+            color: white; margin-right: 8px;
+        }
+        .bubble-avatar.user {
+            background: var(--bg); color: var(--text2);
+            margin-left: 8px; order: 2;
+        }
+
+        .bubble {
+            max-width: 78%; padding: 12px 16px;
+            border-radius: 18px; font-size: 0.88rem;
+            line-height: 1.65; word-break: break-word;
+        }
+
+        .bubble.ai {
+            background: var(--card); color: var(--text);
+            border-bottom-left-radius: 6px;
+            box-shadow: 0 1px 4px rgba(0,0,0,0.05);
+        }
+
+        .bubble.user {
+            background: linear-gradient(135deg, var(--primary), #a855f7);
+            color: white; border-bottom-right-radius: 6px;
+            box-shadow: 0 2px 8px rgba(108,92,231,0.25);
+        }
+
+        .bubble.user strong { font-weight: 700; }
+
+        /* 打字动画 */
+        .bubble.typing { display: flex; gap: 5px; padding: 16px 20px; }
+
+        .dot {
+            width: 8px; height: 8px;
+            background: var(--primary-soft); border-radius: 50%;
+            animation: bounce 1.2s infinite;
+        }
+        .dot:nth-child(2) { animation-delay: 0.15s; }
+        .dot:nth-child(3) { animation-delay: 0.3s; }
+
+        @keyframes bounce {
+            0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+            30% { transform: translateY(-6px); opacity: 1; }
+        }
+
+        /* 快捷建议 */
+        .quick-bar {
+            display: flex; gap: 8px;
+            overflow-x: auto; -webkit-overflow-scrolling: touch;
+            padding: 12px 16px 8px; flex-shrink: 0;
+        }
+        .quick-bar::-webkit-scrollbar { display: none; }
+
+        .chip {
+            flex-shrink: 0; display: flex; align-items: center; gap: 5px;
+            padding: 9px 16px; background: var(--card);
+            border: 1.5px solid var(--border); border-radius: 22px;
+            font-size: 0.78rem; font-family: inherit;
+            color: var(--text2); cursor: pointer;
+            transition: all 0.2s; font-weight: 500;
+        }
+        .chip-icon { font-size: 0.72rem; }
+        .chip:active {
+            background: var(--primary); border-color: var(--primary);
+            color: white; transform: scale(0.95);
+        }
+
+        /* 输入区域 */
+        .input-bar {
+            padding: 8px 12px 12px;
+            background: var(--card);
+            border-top: 1px solid var(--border);
+            flex-shrink: 0;
+        }
+
+        .input-box {
+            display: flex; align-items: flex-end; gap: 8px;
+            background: var(--bg); border-radius: 24px;
+            padding: 4px 4px 4px 16px;
+            border: 1.5px solid transparent;
+            transition: border-color 0.2s;
+        }
+        .input-box:focus-within {
+            border-color: var(--primary-soft); background: var(--card);
+        }
+
+        .input-box textarea {
+            flex: 1; border: none; outline: none;
+            background: transparent; font-size: 0.88rem;
+            line-height: 1.5; resize: none;
+            max-height: 100px; min-height: 24px;
+            padding: 8px 0; font-family: inherit; color: var(--text);
+        }
+        .input-box textarea::placeholder { color: var(--text3); }
+
+        .send-btn {
+            width: 40px; height: 40px; border-radius: 50%;
+            border: none;
+            background: linear-gradient(135deg, var(--primary), #a855f7);
+            color: white; font-size: 0.9rem; cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            flex-shrink: 0; transition: all 0.15s;
+            box-shadow: 0 3px 10px rgba(108,92,231,0.3);
+        }
+        .send-btn:active { transform: scale(0.9); }
+        .send-btn:disabled { background: #D1D5DB; box-shadow: none; cursor: not-allowed; }
+
+        /* Toast */
+        .toast {
+            position: fixed; top: 70px; left: 50%;
+            transform: translateX(-50%) translateY(-16px);
+            background: var(--text); color: white;
+            padding: 10px 20px; border-radius: 22px;
+            font-size: 0.82rem; opacity: 0;
+            transition: all 0.3s; z-index: 300;
+            pointer-events: none; max-width: 80%;
+            text-align: center; white-space: nowrap;
+        }
+        .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <header class="header">
+        <button class="back-btn" onclick="goBack()">&#8592;</button>
+        <div class="header-center">
+            <div class="header-avatar">&#129302;</div>
+            <div class="header-info">
+                <span class="header-title">AI健康助手</span>
+                <span class="header-status" id="headerStatus">在线</span>
+            </div>
+        </div>
+        <button class="user-btn" onclick="togglePanel()">&#128100;</button>
+    </header>
+
+    <!-- 患者数据面板（侧滑） -->
+    <div class="overlay" id="overlay" onclick="togglePanel()"></div>
+    <div class="side-panel" id="sidePanel">
+        <div class="panel-header">
+            <div class="panel-user-info">
+                <div class="panel-avatar">&#128100;</div>
+                <div>
+                    <div class="panel-name" id="panelName">患者</div>
+                    <div class="panel-phone" id="panelPhone">--</div>
+                </div>
+            </div>
+            <button class="panel-close" onclick="togglePanel()">&#10005;</button>
+        </div>
+        <div class="panel-body">
+            <div class="panel-section-title">&#10084;&#65039; 健康数据</div>
+            <div class="health-cards">
+                <div class="health-card card-blue">
+                    <div class="hc-icon">&#9878;</div>
+                    <div class="hc-info">
+                        <span class="hc-label">体重</span>
+                        <span class="hc-value" id="dataWeight">-- kg</span>
+                    </div>
+                </div>
+                <div class="health-card card-purple">
+                    <div class="hc-icon">&#128308;</div>
+                    <div class="hc-info">
+                        <span class="hc-label">血友病类型</span>
+                        <span class="hc-value" id="dataType">--</span>
+                    </div>
+                </div>
+                <div class="health-card card-orange">
+                    <div class="hc-icon">&#9200;</div>
+                    <div class="hc-info">
+                        <span class="hc-label">半衰期</span>
+                        <span class="hc-value" id="dataHalfLife">-- h</span>
+                    </div>
+                </div>
+                <div class="health-card card-green">
+                    <div class="hc-icon">&#128200;</div>
+                    <div class="hc-info">
+                        <span class="hc-label">当前活性</span>
+                        <span class="hc-value" id="dataActivity">-- %</span>
+                    </div>
+                </div>
+            </div>
+            <div class="panel-section-title" style="margin-top:18px;">&#129656; 最近注射</div>
+            <div class="injection-card">
+                <div class="injection-info" id="dataLastInjection">暂无记录</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主内容区 -->
+    <main class="main">
+        <!-- 聊天消息区 -->
+        <div class="chat-area" id="chatArea">
+            <!-- 欢迎卡片 -->
+            <div class="welcome">
+                <div class="welcome-avatar">&#129302;</div>
+                <h2>血友病AI健康助手</h2>
+                <p>我可以根据您的个人健康数据，提供个性化的活性评估、剂量参考和运动指导等建议。</p>
+                <div class="welcome-tip">
+                    &#128737;&#65039; AI建议仅供参考，不替代专业医疗意见
+                </div>
+            </div>
+            <!-- 消息列表 -->
+            <div id="messageList"></div>
+        </div>
+
+        <!-- 快捷建议 -->
+        <div class="quick-bar">
+            <button class="chip" onclick="sendQuick('我当前活性水平如何？需要注射吗？')">
+                <span class="chip-icon">&#128308;</span> 活性评估
+            </button>
+            <button class="chip" onclick="sendQuick('我计划进行体育运动，有什么建议？')">
+                <span class="chip-icon">&#127939;</span> 运动建议
+            </button>
+            <button class="chip" onclick="sendQuick('请帮我计算合适的注射剂量')">
+                <span class="chip-icon">&#128290;</span> 剂量计算
+            </button>
+            <button class="chip" onclick="sendQuick('日常生活中需要注意什么？')">
+                <span class="chip-icon">&#128203;</span> 日常注意
+            </button>
+            <button class="chip" onclick="sendQuick('我出现出血症状了，该怎么处理？')">
+                <span class="chip-icon">&#129657;</span> 出血处理
+            </button>
+        </div>
+
+        <!-- 输入区域 -->
+        <div class="input-bar">
+            <div class="input-box">
+                <textarea id="msgInput" placeholder="输入您的问题…" rows="1"
+                          oninput="autoGrow(this)" onkeydown="onKey(event)"></textarea>
+                <button class="send-btn" id="sendBtn" onclick="sendMessage()">&#10148;</button>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ==================== 初始化 ====================
+        var API_BASE = '/api';
+        var patientInfo = null;
+        var patientData = null;
+        var conversationHistory = [];
+        var isLoading = false;
+        var panelOpen = false;
+
+        (function init() {
+            var saved = localStorage.getItem('currentUser');
+            if (!saved) {
+                // 未登录时使用演示数据展示UI，不跳转
+                patientInfo = { id: 0, name: '演示患者', phone: '138****0001' };
+                document.getElementById('panelName').textContent = patientInfo.name;
+                document.getElementById('panelPhone').textContent = patientInfo.phone;
+                return;
+            }
+
+            // 检查会话是否过期
+            var expireStr = localStorage.getItem('sessionExpire');
+            if (expireStr && Date.now() > parseInt(expireStr)) {
+                localStorage.removeItem('currentUser');
+                localStorage.removeItem('loginType');
+                localStorage.removeItem('loginTime');
+                localStorage.removeItem('sessionExpire');
+                showToast('登录已过期，请重新登录');
+                setTimeout(function() {
+                    window.location.href = '/患者留言/patient_login.html?redirect='
+                        + encodeURIComponent(window.location.href);
+                }, 1000);
+                return;
+            }
+
+            patientInfo = JSON.parse(saved);
+            document.getElementById('panelName').textContent = patientInfo.name || '患者';
+            document.getElementById('panelPhone').textContent = patientInfo.phone || '--';
+            loadPatientData();
+        })();
+
+        // ==================== 数据加载 ====================
+        function loadPatientData() {
+            if (!AuthManager.getToken()) {
+                return;
+            }
+            AuthManager.authFetch(API_BASE + '/get_patient_ai_data.php?patient_id=' + patientInfo.id)
+                .then(function(res) { return res.text(); })
+                .then(function(resText) {
+                    try {
+                        var result = JSON.parse(resText);
+                        if (result.success) {
+                            patientData = result.data;
+                            updatePatientPanel(patientData);
+                        }
+                    } catch(e) {}
+                })
+                .catch(function(err) { console.error('加载患者数据错误:', err); });
+        }
+
+        function updatePatientPanel(data) {
+            document.getElementById('dataWeight').textContent =
+                (data.weight ? data.weight : '--') + ' kg';
+            document.getElementById('dataType').textContent =
+                data.hemophilia_type ? '血友病' + data.hemophilia_type : '--';
+            document.getElementById('dataHalfLife').textContent =
+                (data.half_life ? data.half_life : '--') + ' h';
+            document.getElementById('dataActivity').textContent =
+                (data.current_activity != null ? data.current_activity : '--') + ' %';
+
+            var injInfo = document.getElementById('dataLastInjection');
+            if (data.latest_injection) {
+                var inj = data.latest_injection;
+                var reason = inj.injection_site || '未知';
+                var detail = reason;
+                if (inj.bleeding_site) {
+                    detail += ' / ' + inj.bleeding_site + (inj.bleeding_side ? '(' + inj.bleeding_side + ')' : '');
+                }
+                var t = new Date(inj.injection_time);
+                var timeStr = (t.getMonth()+1) + '/' + t.getDate() + ' ' +
+                    String(t.getHours()).padStart(2,'0') + ':' + String(t.getMinutes()).padStart(2,'0');
+                injInfo.textContent = timeStr + '  ' + detail;
+            } else {
+                injInfo.textContent = '暂无记录';
+            }
+        }
+
+        // ==================== 面板切换 ====================
+        function togglePanel() {
+            panelOpen = !panelOpen;
+            document.getElementById('sidePanel').classList.toggle('open', panelOpen);
+            document.getElementById('overlay').classList.toggle('show', panelOpen);
+        }
+
+        // ==================== 消息发送 ====================
+        function sendQuick(text) {
+            document.getElementById('msgInput').value = text;
+            sendMessage();
+        }
+
+        function sendMessage() {
+            var input = document.getElementById('msgInput');
+            var message = input.value.trim();
+            if (!message || isLoading) return;
+            if (!AuthManager.getToken()) {
+                showToast('请先登录后使用 AI 助手');
+                return;
+            }
+
+            isLoading = true;
+            document.getElementById('sendBtn').disabled = true;
+            input.value = '';
+            autoGrow(input);
+
+            addBubble('user', message);
+            conversationHistory.push({ role: 'user', content: message });
+
+            // 创建流式气泡（先显示打字动画，收到token后逐字显示）
+            var streamObj = createStreamingBubble();
+            var streamFinished = false;
+
+            AuthManager.authFetch(API_BASE + '/send_ai_message_stream.php', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    patient_id: patientInfo.id,
+                    message: message,
+                    conversation_history: conversationHistory,
+                    patient_data: patientData
+                })
+            })
+            .then(function(response) {
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+
+                var reader = response.body.getReader();
+                var decoder = new TextDecoder('utf-8');
+                var buffer = '';
+
+                function processSseLine(line) {
+                    line = line.trim();
+                    if (line.indexOf('data:') !== 0) return false;
+
+                    var jsonStr = line.substring(5).trim();
+                    if (!jsonStr || jsonStr === '[DONE]') return false;
+
+                    try {
+                        var data = JSON.parse(jsonStr);
+                        if (data.type === 'token' && data.content && !streamFinished) {
+                            streamObj.appendToken(data.content);
+                        } else if (data.type === 'done') {
+                            finishStream();
+                            return true;
+                        } else if (data.type === 'error') {
+                            if (streamFinished) return true;
+                            streamFinished = true;
+                            streamObj.remove();
+                            addBubble('ai', '抱歉：' + (data.message || '未知错误'));
+                            resetLoading();
+                            return true;
+                        }
+                    } catch(e) {
+                        // 不完整或非 JSON 的 SSE 行留给后续数据处理，避免 EOF 残留到 UI。
+                    }
+                    return false;
+                }
+
+                function read() {
+                    return reader.read().then(function(result) {
+                        if (result.done) {
+                            // 刷新 decoder 并消费 EOF 前的完整 SSE 行，丢弃不完整残留。
+                            buffer += decoder.decode();
+                            if (buffer.trim()) processSseLine(buffer);
+                            finishStream();
+                            return;
+                        }
+
+                        buffer += decoder.decode(result.value, { stream: true });
+
+                        // 按行解析SSE数据
+                        var lines = buffer.split(/\r?\n/);
+                        buffer = lines.pop() || ''; // 最后一行可能不完整，保留到下次
+
+                        for (var i = 0; i < lines.length; i++) {
+                            if (processSseLine(lines[i])) return;
+                        }
+
+                        return read();
+                    });
+                }
+
+                return read();
+            })
+            .catch(function(err) {
+                if (streamFinished) return;
+                streamFinished = true;
+                streamObj.remove();
+                addBubble('ai', '请求失败: ' + err.message);
+                resetLoading();
+            });
+
+            function finishStream() {
+                if (streamFinished) return;
+                streamFinished = true;
+                var fullText = streamObj.finish();
+                if (fullText) {
+                    conversationHistory.push({ role: 'assistant', content: fullText });
+                }
+                resetLoading();
+            }
+
+            function resetLoading() {
+                isLoading = false;
+                document.getElementById('sendBtn').disabled = false;
+                input.focus();
+            }
+        }
+
+        // ==================== 消息渲染 ====================
+        function addBubble(role, content) {
+            var list = document.getElementById('messageList');
+            var div = document.createElement('div');
+            div.className = 'bubble-wrap ' + role;
+
+            var icon = role === 'ai' ? '&#129302;' : '&#128100;';
+            var html = formatContent(content);
+
+            div.innerHTML = '<div class="bubble-avatar ' + role + '">' + icon + '</div>' +
+                '<div class="bubble ' + role + '">' + html + '</div>';
+            list.appendChild(div);
+            scrollToBottom();
+        }
+
+        /**
+         * 创建流式气泡，逐token更新内容
+         */
+        function createStreamingBubble() {
+            var list = document.getElementById('messageList');
+            var wrap = document.createElement('div');
+            wrap.className = 'bubble-wrap ai';
+            wrap.innerHTML = '<div class="bubble-avatar ai">&#129302;</div>' +
+                '<div class="bubble ai typing"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>';
+            list.appendChild(wrap);
+            scrollToBottom();
+
+            var bubbleEl = wrap.querySelector('.bubble');
+            var rawText = '';
+            var started = false; // 是否已收到第一个token
+
+            return {
+                /**
+                 * 追加token并实时渲染
+                 */
+                appendToken: function(token) {
+                    if (!started) {
+                        // 第一个token到达，移除打字动画
+                        bubbleEl.classList.remove('typing');
+                        bubbleEl.innerHTML = '';
+                        started = true;
+                    }
+                    rawText += token;
+                    bubbleEl.innerHTML = formatContent(rawText);
+                    scrollToBottom();
+                },
+
+                /**
+                 * 完成流式输出，返回完整文本
+                 */
+                finish: function() {
+                    if (!started) {
+                        // 没收到任何token（空响应），移除气泡
+                        wrap.remove();
+                        return '';
+                    }
+                    // 最终渲染一次确保完整
+                    bubbleEl.innerHTML = formatContent(rawText);
+                    return rawText;
+                },
+
+                /**
+                 * 移除气泡
+                 */
+                remove: function() {
+                    wrap.remove();
+                }
+            };
+        }
+
+        function formatContent(text) {
+            return text
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+                .replace(/\n/g, '<br>');
+        }
+
+        function addTyping() {
+            var list = document.getElementById('messageList');
+            var div = document.createElement('div');
+            div.className = 'bubble-wrap ai';
+            div.innerHTML = '<div class="bubble-avatar ai">&#129302;</div>' +
+                '<div class="bubble ai typing"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>';
+            list.appendChild(div);
+            scrollToBottom();
+            return div;
+        }
+
+        function scrollToBottom() {
+            var area = document.getElementById('chatArea');
+            setTimeout(function() { area.scrollTop = area.scrollHeight; }, 50);
+        }
+
+        // ==================== 工具函数 ====================
+        function autoGrow(el) {
+            el.style.height = 'auto';
+            el.style.height = Math.min(el.scrollHeight, 100) + 'px';
+        }
+
+        function onKey(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function showToast(msg) {
+            var t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(function() { t.classList.remove('show'); }, 2500);
+        }
+
+        function goBack() {
+            window.location.href = '/index.html';
+        }
+    </script>
+</body>
+</html>

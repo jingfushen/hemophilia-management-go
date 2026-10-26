@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>血友病活性监测与注射记录 - 移动端</title>
+    <link rel="stylesheet" href="../assets/fontawesome/css/all.min.css">
+    <script src="../common/auth.js"></script>
+    <link rel="stylesheet" id="activity-css">
+    <script>(function(){var c=document.getElementById('activity-css'),p=window.location.pathname;c.href=p.substring(0,p.lastIndexOf('/')+1)+'css/activity_mobile.css';})();</script>
+</head>
+<body>
+    <div class="mobile-container">
+        <!-- 主页面 -->
+        <div class="main-container" id="mainPage">
+            <!-- 顶部导航 -->
+            <div class="mobile-header">
+                <div class="header-top">
+                    <div class="header-title">
+                        <i class="fas fa-heartbeat"></i> 活性监测
+                    </div>
+                    <div class="header-user">
+                        <i class="fas fa-user-circle"></i>
+                        <span id="userName">患者</span>
+                        <button class="logout-btn" onclick="logout()">退出</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 当前活性卡片 -->
+            <div class="activity-card">
+                <div class="activity-label">
+                    <i class="fas fa-tint"></i> 当前活性水平
+                </div>
+                <div class="activity-value" id="currentActivity">--</div>
+                <div class="activity-unit">%</div>
+                <div class="activity-status" id="activityStatus">计算中...</div>
+                
+                <div class="activity-progress">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="activityProgress"></div>
+                    </div>
+                    <div class="progress-labels">
+                        <span>0%</span>
+                        <span>50%</span>
+                        <span>100%</span>
+                        <span>150%</span>
+                        <span>200%+</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 患者信息网格 -->
+            <div class="info-grid">
+                <div class="info-item">
+                    <div class="info-item-icon icon-blue">
+                        <i class="fas fa-weight"></i>
+                    </div>
+                    <div class="info-item-label">体重</div>
+                    <div class="info-item-value" id="userWeight">-- kg</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-icon icon-green">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="info-item-label">基础活性</div>
+                    <div class="info-item-value" id="userBaseline">-- %</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-icon icon-orange">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="info-item-label">半衰期</div>
+                    <div class="info-item-value" id="userHalfLife">-- h</div>
+                </div>
+                <div class="info-item">
+                    <div class="info-item-icon icon-purple">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="info-item-label">回收率</div>
+                    <div class="info-item-value" id="userRecovery">-- %</div>
+                </div>
+            </div>
+
+            <!-- 上次注射信息 -->
+            <div class="last-injection">
+                <div class="section-title">
+                    <i class="fas fa-history"></i> 上次注射
+                </div>
+                <div class="last-injection-content">
+                    <div>
+                        <div class="last-injection-time" id="lastInjectionTime">暂无记录</div>
+                        <div style="font-size: 0.8rem; color: #95a5a6; margin-top: 4px;">
+                            剂量: <span id="lastDosage">--</span> IU
+                        </div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div class="time-ago" id="hoursAgo">--</div>
+                        <div class="time-unit">小时前</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 活性预测 -->
+            <div class="prediction-section">
+                <div class="section-title">
+                    <i class="fas fa-chart-bar"></i> 未来活性预测
+                </div>
+                <div class="prediction-list" id="predictionList">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
+
+            <!-- 注射记录列表 -->
+            <div class="records-section">
+                <div class="section-title" style="display:flex;justify-content:space-between;align-items:center;">
+                    <span><i class="fas fa-list-alt"></i> 注射记录</span>
+                    <button class="btn btn-secondary" onclick="exportPDF()" style="padding:6px 12px;font-size:0.78rem;margin:0;">
+                        <i class="fas fa-file-pdf"></i> 导出PDF
+                    </button>
+                </div>
+                <div id="recordsList">
+                    <!-- 动态生成 -->
+                </div>
+                <!-- 分页控制 -->
+                <div id="paginationContainer" class="pagination" style="display: none;">
+                    <button class="pagination-btn" id="prevPageBtn" onclick="changePage(-1)" disabled>
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <div class="pagination-pages" id="pageNumbers"></div>
+                    <button class="pagination-btn" id="nextPageBtn" onclick="changePage(1)" disabled>
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+                <div id="paginationInfo" class="pagination-info" style="text-align: center; margin-top: 8px;"></div>
+            </div>
+
+            <div class="refresh-hint">
+                <i class="fas fa-sync-alt"></i> 活性每60秒自动更新
+            </div>
+
+            <!-- 底部操作栏 -->
+            <div class="action-bar">
+                <button class="btn btn-secondary" onclick="goToHome()">
+                    <i class="fas fa-home"></i> 主页
+                </button>
+                <button class="btn btn-secondary" onclick="showRecords()">
+                    <i class="fas fa-list"></i> 记录
+                </button>
+                <button class="btn btn-primary" onclick="openCalcModal()" style="flex:2;">
+                    <i class="fas fa-plus"></i> 记录注射
+                </button>
+            </div>
+        </div>
+
+        <!-- 计算弹窗 -->
+        <div class="modal-overlay" id="calcModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-title">
+                        <i class="fas fa-calculator"></i> 记录注射并计算活性
+                    </div>
+                    <button class="close-btn" onclick="closeCalcModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="formula-box">
+                    <strong>计算公式：</strong><br>
+                    活性 = 基础活性 + (剂量×回收率/体重) + 上次剩余活性 - 基础活性<br>
+                    <span style="color: #e74c3c;">活性上限：250%</span>
+                </div>
+
+                <form id="calcForm">
+                    <div class="form-group">
+                        <label>注射时间</label>
+                        <input type="datetime-local" id="injectionTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label>注射剂量 (IU)</label>
+                        <input type="number" id="dosage" placeholder="请输入剂量" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>因子类型</label>
+                        <select id="factorType">
+                            <option value="VIII">VIII因子</option>
+                            <option value="IX">IX因子</option>
+                            <option value="VWF">VWF</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>注射部位/原因</label>
+                        <select id="injectionSite" onchange="toggleBleedingFields('calc')">
+                            <option value="规律性替代治疗">规律性替代治疗</option>
+                            <option value="出血后治疗">出血后治疗</option>
+                            <option value="手术前预防">手术前预防</option>
+                        </select>
+                    </div>
+                    <div id="calcBleedingFields" style="display: none;">
+                        <div class="form-group">
+                            <label>出血部位</label>
+                            <select id="calcBleedingSite">
+                                <option value="">请选择出血部位</option>
+                                <option value="肩">肩</option>
+                                <option value="肘">肘</option>
+                                <option value="腕">腕</option>
+                                <option value="髋">髋</option>
+                                <option value="膝">膝</option>
+                                <option value="踝">踝</option>
+                                <option value="髂腰肌">髂腰肌</option>
+                                <option value="其他肌肉">其他肌肉</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>出血侧</label>
+                            <select id="calcBleedingSide">
+                                <option value="">请选择出血侧</option>
+                                <option value="左">左</option>
+                                <option value="右">右</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>备注（可选）</label>
+                        <input type="text" id="notes" placeholder="添加备注">
+                    </div>
+
+                    <div class="calc-result-box" id="calcResultBox" style="display: none;">
+                        <div class="calc-result-value" id="calculatedActivity">--</div>
+                        <div class="calc-result-label">计算活性 (%)</div>
+                    </div>
+
+                    <button type="button" class="btn btn-secondary" onclick="calculateActivity()" style="margin-bottom: 12px;">
+                        <i class="fas fa-calculator"></i> 计算活性
+                    </button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i> 保存记录
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 编辑弹窗 -->
+        <div class="modal-overlay" id="editModal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div class="modal-title">
+                        <i class="fas fa-edit"></i> 编辑注射记录
+                    </div>
+                    <button class="close-btn" onclick="closeEditModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <form id="editForm">
+                    <input type="hidden" id="editRecordId">
+                    <div class="form-group">
+                        <label>注射时间</label>
+                        <input type="datetime-local" id="editInjectionTime" required>
+                    </div>
+                    <div class="form-group">
+                        <label>注射剂量 (IU)</label>
+                        <input type="number" id="editDosage" min="0" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label>因子类型</label>
+                        <select id="editFactorType">
+                            <option value="VIII">VIII因子</option>
+                            <option value="IX">IX因子</option>
+                            <option value="VWF">VWF</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>注射部位/原因</label>
+                        <select id="editSite" onchange="toggleBleedingFields('edit')">
+                            <option value="规律性替代治疗">规律性替代治疗</option>
+                            <option value="出血后治疗">出血后治疗</option>
+                            <option value="手术前预防">手术前预防</option>
+                        </select>
+                    </div>
+                    <div id="editBleedingFields" style="display: none;">
+                        <div class="form-group">
+                            <label>出血部位</label>
+                            <select id="editBleedingSite">
+                                <option value="">请选择出血部位</option>
+                                <option value="肩">肩</option>
+                                <option value="肘">肘</option>
+                                <option value="腕">腕</option>
+                                <option value="髋">髋</option>
+                                <option value="膝">膝</option>
+                                <option value="踝">踝</option>
+                                <option value="髂腰肌">髂腰肌</option>
+                                <option value="其他肌肉">其他肌肉</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>出血侧</label>
+                            <select id="editBleedingSide">
+                                <option value="">请选择出血侧</option>
+                                <option value="左">左</option>
+                                <option value="右">右</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label>备注（可选）</label>
+                        <input type="text" id="editNotes" placeholder="添加备注">
+                    </div>
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-check"></i> 保存修改
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <!-- 删除确认对话框 -->
+        <div class="confirm-dialog" id="deleteConfirm">
+            <div class="confirm-content">
+                <h3><i class="fas fa-exclamation-triangle" style="color: #f39c12;"></i> 确认删除</h3>
+                <p>确定要删除这条注射记录吗？此操作不可撤销。</p>
+                <div class="confirm-buttons">
+                    <button class="btn btn-danger" onclick="confirmDelete()">删除</button>
+                    <button class="btn btn-secondary" onclick="cancelDelete()">取消</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ============================================
+        // 注射记录数据（从API加载）
+        // ============================================
+        let injectionRecords = [];
+
+        // ============================================
+        // 全局变量
+        // ============================================
+        let currentUser = null;
+        let tempCalculatedActivity = null;
+        let recordToDelete = null;
+        let currentActivityTimer = null;
+        const MAX_ACTIVITY = 250;
+        const IS_DEVELOPMENT = true; // 开发模式：true，生产模式：false
+
+        // ============================================
+        // 页面加载时检查登录状态
+        // ============================================
+        window.onload = function() {
+            const savedUser = localStorage.getItem('currentUser');
+            if (savedUser) {
+                currentUser = JSON.parse(savedUser);
+                showMainPage();
+            } else {
+                // 跳转到统一登录页，带上 redirect 参数
+                window.location.href = '../患者留言/patient_login.html?redirect=' + encodeURIComponent(window.location.href);
+                return;
+            }
+        };
+
+        // API 基础地址配置 - 自动检测当前访问方式
+        const API_BASE_URL = (() => {
+            const currentPath = window.location.pathname;
+            // 如果路径包含 '/患者注射与活性动态/'，则使用相对路径
+            if (currentPath.includes('/患者注射与活性动态/')) {
+                return '../api';
+            }
+            // 否则使用绝对路径
+            return '/api';
+        })();
+
+        // ============================================
+        // 显示主页面
+        // ============================================
+        async function showMainPage() {
+            document.getElementById('mainPage').style.display = 'block';
+            document.getElementById('userName').textContent = currentUser.name;
+            
+            // 显示患者信息
+            document.getElementById('userWeight').textContent = currentUser.weight + ' kg';
+            document.getElementById('userBaseline').textContent = currentUser.baseline_activity + ' %';
+            document.getElementById('userHalfLife').textContent = (currentUser.half_life || '--') + ' h';
+            document.getElementById('userRecovery').textContent = (currentUser.recovery_rate || '--') + ' %';
+            
+            // 加载数据（等待完成）
+            await loadData();
+            
+            // 启动定时更新
+            startCurrentActivityUpdate();
+        }
+
+        // ============================================
+        // 退出登录
+        // ============================================
+        function logout() {
+            currentUser = null;
+            tempCalculatedActivity = null;
+            
+            if (currentActivityTimer) {
+                clearInterval(currentActivityTimer);
+                currentActivityTimer = null;
+            }
+            
+            localStorage.removeItem('currentUser');
+            localStorage.removeItem('loginType');
+            AuthManager.logout();
+            window.location.href = '../患者留言/patient_login.html?redirect=' + encodeURIComponent(window.location.href);
+        }
+
+        // ============================================
+        // 计算当前活性
+        // ============================================
+        function calculateCurrentActivity() {
+            if (!currentUser) {
+                return;
+            }
+            
+            const userRecords = injectionRecords.filter(r => r.patient_id === currentUser.id);
+            const baseline = parseFloat(currentUser.baseline_activity) || 0;
+            const halfLife = parseFloat(currentUser.half_life);
+            
+            if (!halfLife) {
+                document.getElementById('currentActivity').textContent = baseline.toFixed(2);
+                document.getElementById('activityStatus').textContent = '无半衰期数据';
+                document.getElementById('activityStatus').className = 'activity-status';
+                document.getElementById('activityProgress').style.width = '0%';
+                return;
+            }
+            
+            // 如果没有注射记录，显示基础活性
+            if (userRecords.length === 0) {
+                updateActivityDisplay(baseline);
+                return;
+            }
+            
+            const lastRecord = userRecords[userRecords.length - 1];
+            
+            const lastActivity = parseFloat(lastRecord.post_injection_activity) || 0;
+            const lastInjectionTime = new Date(lastRecord.injection_time);
+            const currentTime = new Date();
+            
+            const hoursDiff = (currentTime - lastInjectionTime) / (1000 * 60 * 60);
+            
+            const decayFactor = Math.pow(2, hoursDiff / halfLife);
+            const currentActivity = lastActivity / decayFactor;
+            const finalActivity = Math.max(baseline, Math.min(MAX_ACTIVITY, currentActivity));
+            
+            updateActivityDisplay(finalActivity);
+        }
+
+        // ============================================
+        // 更新活性显示
+        // ============================================
+        function updateActivityDisplay(activity) {
+            const activityEl = document.getElementById('currentActivity');
+            const statusEl = document.getElementById('activityStatus');
+            const progressEl = document.getElementById('activityProgress');
+            
+            activityEl.textContent = activity.toFixed(2);
+            
+            // 更新状态
+            if (activity < 3) {
+                statusEl.textContent = '自发性出血风险大，建议注射因子';
+                statusEl.className = 'activity-status status-low';
+                progressEl.style.background = '#e74c3c';
+            } else if (activity < 5) {
+                statusEl.textContent = '日常生活，不可进行体育活动';
+                statusEl.className = 'activity-status status-low';
+                progressEl.style.background = '#e74c3c';
+            } else if (activity < 10) {
+                statusEl.textContent = '可进行轻度体育活动，如慢跑';
+                statusEl.className = 'activity-status status-medium';
+                progressEl.style.background = '#f39c12';
+            } else if (activity < 50) {
+                statusEl.textContent = '可进行非剧烈对抗的体育活动';
+                statusEl.className = 'activity-status status-medium';
+                progressEl.style.background = '#f39c12';
+            } else if (activity < 100) {
+                statusEl.textContent = '活性正常';
+                statusEl.className = 'activity-status status-medium';
+                progressEl.style.background = '#f39c12';
+            } else {
+                statusEl.textContent = '活性充足';
+                statusEl.className = 'activity-status status-high';
+                progressEl.style.background = '#2ecc71';
+            }
+            
+            // 更新进度条
+            const percentage = Math.min(100, (activity / 200) * 100);
+            progressEl.style.width = percentage + '%';
+        }
+
+        // ============================================
+        // 启动定时更新
+        // ============================================
+        function startCurrentActivityUpdate() {
+            calculateCurrentActivity();
+            currentActivityTimer = setInterval(calculateCurrentActivity, 60000);
+        }
+
+        // ============================================
+        // 加载数据
+        // ============================================
+        async function loadData() {
+            if (!currentUser || !currentUser.id) {
+                console.error('currentUser 未定义或没有 id');
+                injectionRecords = [];
+                return;
+            }
+            
+            try {
+                const apiUrl = `${API_BASE_URL}/get_injection_records.php?patient_id=${currentUser.id}`;
+                
+                const response = await AuthManager.authFetch(apiUrl);
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    injectionRecords = result.data || [];
+                } else {
+                    console.error('获取注射记录失败:', result.message);
+                    injectionRecords = [];
+                }
+            } catch (error) {
+                console.error('获取注射记录错误:', error);
+                injectionRecords = [];
+            }
+            
+            const userRecords = injectionRecords.filter(r => r.patient_id === currentUser.id);
+            
+            // 更新上次注射信息
+            if (userRecords.length > 0) {
+                const lastRecord = userRecords[userRecords.length - 1];
+                document.getElementById('lastInjectionTime').textContent = lastRecord.injection_time;
+                document.getElementById('lastDosage').textContent = lastRecord.injection_dosage;
+                
+                const lastDate = new Date(lastRecord.injection_time);
+                const hoursDiff = ((new Date() - lastDate) / (1000 * 60 * 60)).toFixed(1);
+                document.getElementById('hoursAgo').textContent = hoursDiff;
+            } else {
+                document.getElementById('lastInjectionTime').textContent = '暂无记录';
+                document.getElementById('lastDosage').textContent = '--';
+                document.getElementById('hoursAgo').textContent = '--';
+            }
+            
+            // 渲染预测
+            renderPrediction();
+            
+            // 渲染记录列表
+            renderRecordsList(userRecords);
+        }
+
+        // ============================================
+        // 渲染活性预测
+        // ============================================
+        function renderPrediction() {
+            const userRecords = injectionRecords.filter(r => r.patient_id === currentUser.id);
+            const predictionList = document.getElementById('predictionList');
+            predictionList.innerHTML = '';
+            
+            if (userRecords.length === 0 || !currentUser.half_life) {
+                predictionList.innerHTML = '<div style="text-align: center; color: #95a5a6; padding: 20px;">暂无数据用于预测</div>';
+                return;
+            }
+            
+            const lastRecord = userRecords[userRecords.length - 1];
+            const lastActivity = parseFloat(lastRecord.post_injection_activity) || 0;
+            const lastTime = new Date(lastRecord.injection_time);
+            const baseline = parseFloat(currentUser.baseline_activity) || 0;
+            const halfLife = parseFloat(currentUser.half_life);
+            const currentTime = new Date();
+            
+            // 计算当前活性（从上次注射到当前时间的衰减）
+            const hoursSinceLastInjection = (currentTime - lastTime) / (1000 * 60 * 60);
+            const currentDecayFactor = Math.pow(2, hoursSinceLastInjection / halfLife);
+            const currentActivity = Math.max(baseline, lastActivity / currentDecayFactor);
+            
+            // 预测接下来6个半衰期时间（从当前时间开始）
+            const predictions = [];
+            for (let i = 1; i <= 6; i++) {
+                predictions.push({
+                    multiple: i,
+                    hours: halfLife * i
+                });
+            }
+            
+            predictions.forEach(pred => {
+                // 从当前活性开始，再经过 pred.hours 小时的衰减
+                const futureDecayFactor = Math.pow(2, pred.hours / halfLife);
+                const predictedActivity = Math.max(baseline, currentActivity / futureDecayFactor);
+                
+                const item = document.createElement('div');
+                item.className = 'prediction-item';
+                
+                let barColor = '#2ecc71';
+                let dotClass = 'dot-high';
+                if (predictedActivity < 50) {
+                    barColor = '#e74c3c';
+                    dotClass = 'dot-low';
+                } else if (predictedActivity < 100) {
+                    barColor = '#f39c12';
+                    dotClass = 'dot-medium';
+                }
+                
+                const barWidth = Math.min(100, (predictedActivity / 150) * 100);
+                
+                // 格式化时间显示
+                let timeLabel;
+                if (pred.hours < 24) {
+                    timeLabel = `+${pred.hours.toFixed(1)}h`;
+                } else {
+                    const days = (pred.hours / 24).toFixed(1);
+                    timeLabel = `+${days}天`;
+                }
+                
+                item.innerHTML = `
+                    <div class="prediction-time">${timeLabel}<br><small style="font-size: 0.7rem; color: #999;">(${pred.multiple}个半衰期)</small></div>
+                    <div class="prediction-bar-container">
+                        <div class="prediction-bar" style="width: ${barWidth}%; background: ${barColor};"></div>
+                    </div>
+                    <div class="prediction-value">${predictedActivity.toFixed(1)}%</div>
+                    <div class="prediction-status">
+                        <span class="status-dot ${dotClass}"></span>
+                    </div>
+                `;
+                
+                predictionList.appendChild(item);
+            });
+        }
+
+        // ============================================
+        // 分页相关变量
+        // ============================================
+        let currentPage = 1;
+        const ITEMS_PER_PAGE = 10;
+        let totalPages = 1;
+        let allRecords = [];
+
+        // ============================================
+        // 渲染记录列表（支持分页）
+        // ============================================
+        function renderRecordsList(records) {
+            const recordsList = document.getElementById('recordsList');
+            const paginationContainer = document.getElementById('paginationContainer');
+            const paginationInfo = document.getElementById('paginationInfo');
+            
+            if (!recordsList) {
+                console.error('找不到 recordsList 元素');
+                return;
+            }
+            
+            // 保存所有记录
+            allRecords = records.slice().reverse(); // 倒序排列（最新的在前）
+            
+            recordsList.innerHTML = '';
+            
+            if (records.length === 0) {
+                recordsList.innerHTML = '<div style="text-align: center; color: #95a5a6; padding: 20px;">暂无注射记录</div>';
+                if (paginationContainer) paginationContainer.style.display = 'none';
+                if (paginationInfo) paginationInfo.style.display = 'none';
+                return;
+            }
+            
+            // 计算分页
+            totalPages = Math.ceil(allRecords.length / ITEMS_PER_PAGE);
+            if (currentPage > totalPages) currentPage = totalPages;
+            if (currentPage < 1) currentPage = 1;
+            
+            // 获取当前页的记录
+            const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
+            const endIndex = startIndex + ITEMS_PER_PAGE;
+            const pageRecords = allRecords.slice(startIndex, endIndex);
+            
+            // 渲染当前页记录
+            pageRecords.forEach(record => {
+                const item = document.createElement('div');
+                item.className = 'record-item';
+                
+                let badgeClass = 'badge-blue';
+                if (record.factor_type === 'IX') badgeClass = 'badge-green';
+                else if (record.factor_type === 'VWF') badgeClass = 'badge-orange';
+                
+                // 确保数值类型正确
+                const postActivity = parseFloat(record.post_injection_activity) || 0;
+                const dosage = parseFloat(record.injection_dosage) || 0;
+                
+                // 出血部位和出血侧信息
+                let siteDisplay = record.injection_site || '规律性替代治疗';
+                if (record.injection_site === '出血后治疗' && record.bleeding_site) {
+                    let bleedingInfo = record.bleeding_site;
+                    if (record.bleeding_side) {
+                        bleedingInfo = record.bleeding_side + bleedingInfo;
+                    }
+                    siteDisplay = '出血(' + bleedingInfo + ')';
+                }
+                
+                item.innerHTML = `
+                    <div class="record-info">
+                        <div class="record-time">${record.injection_time}</div>
+                        <div class="record-details">
+                            ${dosage} IU · ${siteDisplay}
+                        </div>
+                    </div>
+                    <div class="record-activity">
+                        <span class="activity-badge ${badgeClass}">${postActivity.toFixed(1)}%</span>
+                        <div class="record-actions">
+                            <button class="btn-sm btn-warning" onclick="editRecord(${record.id})">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="btn-sm btn-danger" onclick="deleteRecord(${record.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                `;
+                
+                recordsList.appendChild(item);
+            });
+            
+            // 渲染分页控件
+            renderPagination();
+        }
+
+        // ============================================
+        // 渲染分页控件
+        // ============================================
+        function renderPagination() {
+            const paginationContainer = document.getElementById('paginationContainer');
+            const paginationInfo = document.getElementById('paginationInfo');
+            const prevBtn = document.getElementById('prevPageBtn');
+            const nextBtn = document.getElementById('nextPageBtn');
+            const pageNumbers = document.getElementById('pageNumbers');
+            
+            if (!paginationContainer || !paginationInfo) return;
+            
+            // 如果记录数少于等于每页显示数，不显示分页
+            if (allRecords.length <= ITEMS_PER_PAGE) {
+                paginationContainer.style.display = 'none';
+                paginationInfo.style.display = 'none';
+                return;
+            }
+            
+            paginationContainer.style.display = 'flex';
+            paginationInfo.style.display = 'block';
+            
+            // 更新上一页/下一页按钮状态
+            prevBtn.disabled = currentPage <= 1;
+            nextBtn.disabled = currentPage >= totalPages;
+            
+            // 渲染页码按钮
+            pageNumbers.innerHTML = '';
+            
+            // 计算要显示的页码范围
+            let startPage = Math.max(1, currentPage - 2);
+            let endPage = Math.min(totalPages, startPage + 4);
+            
+            if (endPage - startPage < 4) {
+                startPage = Math.max(1, endPage - 4);
+            }
+            
+            // 添加第一页和省略号
+            if (startPage > 1) {
+                pageNumbers.appendChild(createPageButton(1));
+                if (startPage > 2) {
+                    const ellipsis = document.createElement('span');
+                    ellipsis.textContent = '...';
+                    ellipsis.style.padding = '8px 4px';
+                    ellipsis.style.color = '#95a5a6';
+                    pageNumbers.appendChild(ellipsis);
+                }
+            }
+            
+            // 添加页码按钮
+            for (let i = startPage; i <= endPage; i++) {
+                pageNumbers.appendChild(createPageButton(i));
+            }
+            
+            // 添加省略号和最后一页
+            if (endPage < totalPages) {
+                if (endPage < totalPages - 1) {
+                    const ellipsis = document.createElement('span');
+                    ellipsis.textContent = '...';
+                    ellipsis.style.padding = '8px 4px';
+                    ellipsis.style.color = '#95a5a6';
+                    pageNumbers.appendChild(ellipsis);
+                }
+                pageNumbers.appendChild(createPageButton(totalPages));
+            }
+            
+            // 更新分页信息
+            const startRecord = (currentPage - 1) * ITEMS_PER_PAGE + 1;
+            const endRecord = Math.min(currentPage * ITEMS_PER_PAGE, allRecords.length);
+            paginationInfo.textContent = `第 ${startRecord}-${endRecord} 条，共 ${allRecords.length} 条`;
+        }
+
+        // ============================================
+        // 创建页码按钮
+        // ============================================
+        function createPageButton(pageNum) {
+            const btn = document.createElement('button');
+            btn.className = 'pagination-page-btn';
+            btn.textContent = pageNum;
+            if (pageNum === currentPage) {
+                btn.classList.add('active');
+            }
+            btn.onclick = function() {
+                if (pageNum !== currentPage) {
+                    currentPage = pageNum;
+                    renderRecordsList(allRecords.slice().reverse());
+                    // 滚动到记录列表顶部
+                    document.getElementById('recordsList').scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            };
+            return btn;
+        }
+
+        // ============================================
+        // 切换页面
+        // ============================================
+        function changePage(direction) {
+            const newPage = currentPage + direction;
+            if (newPage >= 1 && newPage <= totalPages) {
+                currentPage = newPage;
+                renderRecordsList(allRecords.slice().reverse());
+                // 滚动到记录列表顶部
+                document.getElementById('recordsList').scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // ============================================
+        // 切换出血部位/出血侧字段的显示
+        // ============================================
+        function toggleBleedingFields(prefix) {
+            const siteSelect = document.getElementById(prefix === 'calc' ? 'injectionSite' : 'editSite');
+            const fieldsContainer = document.getElementById(prefix + 'BleedingFields');
+            if (siteSelect.value === '出血后治疗') {
+                fieldsContainer.style.display = 'block';
+            } else {
+                fieldsContainer.style.display = 'none';
+                // 清空出血部位和出血侧
+                document.getElementById(prefix + 'BleedingSite').value = '';
+                document.getElementById(prefix + 'BleedingSide').value = '';
+            }
+        }
+
+        // ============================================
+        // 打开计算弹窗
+        // ============================================
+        function openCalcModal() {
+            const now = new Date();
+            now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+            document.getElementById('injectionTime').value = now.toISOString().slice(0, 16);
+            document.getElementById('calcForm').reset();
+            document.getElementById('calcResultBox').style.display = 'none';
+            document.getElementById('calcBleedingFields').style.display = 'none';
+            tempCalculatedActivity = null;
+            document.getElementById('calcModal').style.display = 'flex';
+        }
+
+        // ============================================
+        // 关闭计算弹窗
+        // ============================================
+        function closeCalcModal() {
+            document.getElementById('calcModal').style.display = 'none';
+        }
+
+        // ============================================
+        // 计算活性
+        // ============================================
+        function calculateActivity() {
+            if (!currentUser) {
+                alert('请先登录');
+                return;
+            }
+            
+            const injectionTimeStr = document.getElementById('injectionTime').value;
+            const dosage = parseFloat(document.getElementById('dosage').value);
+            
+            if (!injectionTimeStr || isNaN(dosage) || dosage <= 0) {
+                alert('请输入有效的注射时间和剂量');
+                return;
+            }
+            
+            if (!currentUser.half_life || !currentUser.recovery_rate) {
+                alert('患者信息不完整，缺少半衰期或回收率数据');
+                return;
+            }
+            
+            const userRecords = injectionRecords.filter(r => r.patient_id === currentUser.id);
+            let lastActivity = currentUser.baseline_activity;
+            let lastInjectionTime = null;
+            
+            if (userRecords.length > 0) {
+                const lastRecord = userRecords[userRecords.length - 1];
+                lastActivity = lastRecord.post_injection_activity;
+                lastInjectionTime = new Date(lastRecord.injection_time);
+            }
+            
+            const currentInjectionTime = new Date(injectionTimeStr);
+            let hoursDiff = 0;
+            if (lastInjectionTime) {
+                hoursDiff = (currentInjectionTime - lastInjectionTime) / (1000 * 60 * 60);
+                if (hoursDiff < 0) {
+                    alert('当前注射时间不能早于上次注射时间');
+                    return;
+                }
+            }
+            
+            const baseline = parseFloat(currentUser.baseline_activity) || 0;
+            const halfLife = parseFloat(currentUser.half_life) || 12;
+            const recoveryRate = parseFloat(currentUser.recovery_rate) || 200;
+            const weight = parseFloat(currentUser.weight) || 50;
+            
+            const newDoseEffect = (dosage * recoveryRate / 100) / weight;
+            const decayFactor = Math.pow(2, hoursDiff / halfLife);
+            const remainingActivity = lastActivity / decayFactor;
+            
+            // 首次注射时，不应该减去基础活性
+            let calculatedActivity;
+            if (userRecords.length === 0) {
+                // 首次注射：新剂量产生的活性 + 基础活性
+                calculatedActivity = baseline + newDoseEffect;
+            } else {
+                // 后续注射：新剂量产生的活性 + 上次剩余活性
+                calculatedActivity = newDoseEffect + remainingActivity;
+            }
+            
+            const finalActivity = Math.min(MAX_ACTIVITY, Math.max(0, calculatedActivity));
+            
+            tempCalculatedActivity = finalActivity;
+            
+            document.getElementById('calculatedActivity').textContent = finalActivity.toFixed(2);
+            document.getElementById('calcResultBox').style.display = 'block';
+        }
+
+        // ============================================
+        // 保存记录
+        // ============================================
+        document.getElementById('calcForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (tempCalculatedActivity === null) {
+                alert('请先计算活性值');
+                return;
+            }
+            
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 保存中...';
+            
+            try {
+                const response = await AuthManager.authFetch(`${API_BASE_URL}/add_injection_record.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        patient_id: currentUser.id,
+                        injection_time: document.getElementById('injectionTime').value.replace('T', ' '),
+                        injection_dosage: parseFloat(document.getElementById('dosage').value),
+                        factor_type: document.getElementById('factorType').value,
+                        post_injection_activity: tempCalculatedActivity,
+                        injection_site: document.getElementById('injectionSite').value,
+                        bleeding_site: document.getElementById('calcBleedingSite').value || null,
+                        bleeding_side: document.getElementById('calcBleedingSide').value || null,
+                        notes: document.getElementById('notes').value
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    tempCalculatedActivity = null;
+                    closeCalcModal();
+                    // 重置到第一页
+                    currentPage = 1;
+                    await loadData();
+                    calculateCurrentActivity();
+                    alert('注射记录保存成功！');
+                } else {
+                    alert('保存失败：' + (result.message || '未知错误'));
+                }
+            } catch (error) {
+                console.error('保存记录错误:', error);
+                alert('保存失败，请检查网络连接');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-save"></i> 保存记录';
+            }
+        });
+
+        // ============================================
+        // 编辑记录
+        // ============================================
+        function editRecord(recordId) {
+            const record = injectionRecords.find(r => r.id === recordId);
+            if (!record) return;
+            
+            document.getElementById('editRecordId').value = record.id;
+            document.getElementById('editInjectionTime').value = record.injection_time.replace(' ', 'T');
+            document.getElementById('editDosage').value = record.injection_dosage;
+            document.getElementById('editFactorType').value = record.factor_type;
+            document.getElementById('editSite').value = record.injection_site || '规律性替代治疗';
+            document.getElementById('editNotes').value = record.notes || '';
+            
+            // 设置出血部位和出血侧
+            if (record.bleeding_site) {
+                document.getElementById('editBleedingSite').value = record.bleeding_site;
+            } else {
+                document.getElementById('editBleedingSite').value = '';
+            }
+            if (record.bleeding_side) {
+                document.getElementById('editBleedingSide').value = record.bleeding_side;
+            } else {
+                document.getElementById('editBleedingSide').value = '';
+            }
+            
+            // 切换出血字段的显示
+            toggleBleedingFields('edit');
+            
+            document.getElementById('editModal').style.display = 'flex';
+        }
+
+        // ============================================
+        // 关闭编辑弹窗
+        // ============================================
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+            document.getElementById('editBleedingFields').style.display = 'none';
+        }
+
+        // ============================================
+        // 保存编辑
+        // ============================================
+        document.getElementById('editForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const recordId = parseInt(document.getElementById('editRecordId').value);
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 保存中...';
+            
+            try {
+                const response = await AuthManager.authFetch(`${API_BASE_URL}/update_injection_record.php`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        record_id: recordId,
+                        patient_id: currentUser.id,
+                        injection_time: document.getElementById('editInjectionTime').value.replace('T', ' '),
+                        injection_dosage: parseFloat(document.getElementById('editDosage').value),
+                        factor_type: document.getElementById('editFactorType').value,
+                        injection_site: document.getElementById('editSite').value,
+                        bleeding_site: document.getElementById('editBleedingSite').value || null,
+                        bleeding_side: document.getElementById('editBleedingSide').value || null,
+                        notes: document.getElementById('editNotes').value
+                    })
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    closeEditModal();
+                    // 重置到第一页
+                    currentPage = 1;
+                    await loadData();
+                    calculateCurrentActivity();
+                    alert('记录修改成功！');
+                } else {
+                    alert('修改失败：' + (result.message || '未知错误'));
+                }
+            } catch (error) {
+                console.error('修改记录错误:', error);
+                alert('修改失败，请检查网络连接');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-check"></i> 保存修改';
+            }
+        });
+
+        // ============================================
+        // 删除记录
+        // ============================================
+        function deleteRecord(recordId) {
+            recordToDelete = recordId;
+            document.getElementById('deleteConfirm').style.display = 'flex';
+        }
+
+        // ============================================
+        // 确认删除
+        // ============================================
+        async function confirmDelete() {
+            if (recordToDelete) {
+                try {
+                    const response = await AuthManager.authFetch(`${API_BASE_URL}/delete_injection_record.php`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            record_id: recordToDelete,
+                            patient_id: currentUser.id
+                        })
+                    });
+                    
+                    const result = await response.json();
+                    
+                    if (result.success) {
+                        // 重置到第一页
+                        currentPage = 1;
+                        await loadData();
+                        calculateCurrentActivity();
+                        alert('记录删除成功！');
+                    } else {
+                        alert('删除失败：' + (result.message || '未知错误'));
+                    }
+                } catch (error) {
+                    console.error('删除记录错误:', error);
+                    alert('删除失败，请检查网络连接');
+                }
+            }
+            cancelDelete();
+        }
+
+        // ============================================
+        // 取消删除
+        // ============================================
+        function cancelDelete() {
+            recordToDelete = null;
+            document.getElementById('deleteConfirm').style.display = 'none';
+        }
+
+        // ============================================
+        // 显示记录列表
+        // ============================================
+        function showRecords() {
+            document.getElementById('recordsList').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // ============================================
+        // 返回主页
+        // ============================================
+        function goToHome() {
+            window.location.href = '../index.html';
+        }
+
+        // ============================================
+        // 导出注射记录为PDF
+        // ============================================
+        function exportPDF() {
+            if (!currentUser || !currentUser.id) {
+                showToast('请先登录');
+                return;
+            }
+            const url = './api/export_pdf.php?patient_id=' + currentUser.id;
+            window.open(url, '_blank');
+        }
+
+        // ============================================
+        // 点击弹窗外部关闭
+        // ============================================
+        document.getElementById('calcModal').addEventListener('click', function(e) {
+            if (e.target === this) closeCalcModal();
+        });
+        
+        document.getElementById('editModal').addEventListener('click', function(e) {
+            if (e.target === this) closeEditModal();
+        });
+        
+        document.getElementById('deleteConfirm').addEventListener('click', function(e) {
+            if (e.target === this) cancelDelete();
+        });
+    </script>
+</body>
+</html>

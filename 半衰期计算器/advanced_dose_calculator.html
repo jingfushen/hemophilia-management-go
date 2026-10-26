@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个体化剂量高级计算器</title>
+    <link rel="stylesheet" href="../assets/fontawesome/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .main-content {
+            padding: 30px;
+        }
+
+        /* 基础参数区域 */
+        .params-section {
+            background: #f8f9fa;
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .params-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 0.9rem;
+            color: #555;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .form-group label .unit {
+            color: #95a5a6;
+            font-weight: normal;
+        }
+
+        .form-group input, .form-group select {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            border-color: #667eea;
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #555;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #00b894 0%, #00a085 100%);
+            color: white;
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(0, 184, 148, 0.3);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        /* 注射记录表格 */
+        .injection-section {
+            margin-top: 30px;
+        }
+
+        .injection-table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .injection-table th {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 12px;
+            text-align: center;
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .injection-table td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .injection-table tr:hover {
+            background: #f8f9fa;
+        }
+
+        .injection-table tr:nth-child(even) {
+            background: #fafbfc;
+        }
+
+        .injection-table input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .injection-table input:focus {
+            border-color: #667eea;
+            outline: none;
+        }
+
+        .injection-table input[readonly] {
+            background: #f0f0f0;
+            color: #666;
+        }
+
+        .time-display {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .dose-result {
+            font-weight: 700;
+            color: #e74c3c;
+            font-size: 1.1rem;
+        }
+
+        .dose-result.zero {
+            color: #95a5a6;
+        }
+
+        /* 药物规格提示 */
+        .spec-hint {
+            background: #fff3e0;
+            border-left: 4px solid #ff9800;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 0 12px 12px 0;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .spec-hint i {
+            color: #ff9800;
+            font-size: 1.2rem;
+        }
+
+        .spec-hint-content {
+            flex: 1;
+        }
+
+        .spec-hint-title {
+            font-weight: 600;
+            color: #e65100;
+            margin-bottom: 5px;
+        }
+
+        .spec-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .spec-tag {
+            background: white;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #e65100;
+            border: 1px solid #ffcc80;
+        }
+
+        /* 计算说明 */
+        .formula-box {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 30px;
+        }
+
+        .formula-box h3 {
+            color: #1565c0;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .formula-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .formula-item {
+            background: white;
+            padding: 15px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .formula-number {
+            width: 32px;
+            height: 32px;
+            background: #667eea;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .formula-text {
+            flex: 1;
+            font-family: 'Consolas', monospace;
+            color: #2c3e50;
+        }
+
+        .formula-desc {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        /* 统计信息 */
+        .stats-bar {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.85rem;
+            opacity: 0.9;
+        }
+
+        /* 响应式 */
+        @media (max-width: 768px) {
+            .injection-table {
+                font-size: 0.8rem;
+            }
+            
+            .injection-table th,
+            .injection-table td {
+                padding: 8px 5px;
+            }
+            
+            .injection-table input {
+                padding: 6px;
+            }
+        }
+
+        /* 隐藏区域 */
+        .hidden {
+            display: none;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 提示信息 */
+        .info-tip {
+            background: #e8f5e9;
+            border-left: 4px solid #4caf50;
+            padding: 12px 15px;
+            margin: 10px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.9rem;
+            color: #2e7d32;
+        }
+
+        .warning-tip {
+            background: #ffebee;
+            border-left: 4px solid #f44336;
+            padding: 12px 15px;
+            margin: 10px 0;
+            border-radius: 0 8px 8px 0;
+            font-size: 0.9rem;
+            color: #c62828;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-calculator"></i> 个体化剂量高级计算器</h1>
+            <p>基于半衰期的多次注射剂量动态计算工具</p>
+        </div>
+
+        <div class="main-content">
+            <!-- 基础参数设置 -->
+            <div class="params-section">
+                <div class="section-title">
+                    <i class="fas fa-cog"></i> 基础参数设置
+                </div>
+                <div class="params-grid">
+                    <div class="form-group">
+                        <label>患者体重 <span class="unit">(kg)</span></label>
+                        <input type="number" id="weight" placeholder="请输入体重" min="0" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>半衰期 <span class="unit">(小时)</span></label>
+                        <input type="number" id="halfLife" placeholder="请输入半衰期" min="0" step="0.1">
+                    </div>
+                    <div class="form-group">
+                        <label>回收率/利用率 <span class="unit">(%)</span></label>
+                        <input type="number" id="utilization" placeholder="200" value="200" min="50" max="300" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label>因子类型</label>
+                        <select id="factorType" onchange="updateUtilization()">
+                            <option value="2">VIII因子 (k=2) - 甲型</option>
+                            <option value="1">IX因子 (k=1) - 乙型</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>治疗总时长 <span class="unit">(小时)</span></label>
+                        <input type="number" id="totalHours" placeholder="请输入总时长" min="0" step="1">
+                    </div>
+                    <div class="form-group">
+                        <label>首次注射时间</label>
+                        <input type="datetime-local" id="firstInjectionTime">
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-primary" onclick="generateInjectionTable()">
+                        <i class="fas fa-table"></i> 生成注射计划表
+                    </button>
+                    <button class="btn btn-secondary" onclick="resetAll()">
+                        <i class="fas fa-redo"></i> 重置
+                    </button>
+                </div>
+
+                <div id="injectionCountInfo" class="info-tip hidden">
+                    预计注射次数: <strong id="injectionCount">0</strong> 次
+                </div>
+            </div>
+
+            <!-- 药物规格提示 -->
+            <div class="spec-hint">
+                <i class="fas fa-pills"></i>
+                <div class="spec-hint-content">
+                    <div class="spec-hint-title">药物规格参考</div>
+                    <div>实际注射剂量应考虑药物规格，选择最接近的规格值</div>
+                    <div class="spec-options">
+                        <span class="spec-tag">250 IU</span>
+                        <span class="spec-tag">500 IU</span>
+                        <span class="spec-tag">1000 IU</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 注射记录表格 -->
+            <div id="injectionSection" class="injection-section hidden">
+                <div class="section-title">
+                    <i class="fas fa-syringe"></i> 注射计划与剂量计算
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table class="injection-table">
+                        <thead>
+                            <tr>
+                                <th>注射次数</th>
+                                <th>时间</th>
+                                <th>基础值 (%)</th>
+                                <th>预期值 (%)</th>
+                                <th>预期注射剂量 (IU)</th>
+                                <th>实际注射剂量 (IU)</th>
+                                <th>状态</th>
+                            </tr>
+                        </thead>
+                        <tbody id="injectionTableBody">
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="btn btn-success" onclick="calculateAllDoses()">
+                        <i class="fas fa-calculator"></i> 计算所有剂量
+                    </button>
+                </div>
+
+                <!-- 统计信息 -->
+                <div class="stats-bar" id="statsBar">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalDose">0</div>
+                        <div class="stat-label">总剂量 (IU)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="avgDose">0</div>
+                        <div class="stat-label">平均剂量 (IU)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="injectionTimes">0</div>
+                        <div class="stat-label">注射次数</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 计算公式说明 -->
+            <div class="formula-box">
+                <h3><i class="fas fa-info-circle"></i> 计算公式说明</h3>
+                <div class="formula-list">
+                    <div class="formula-item">
+                        <div class="formula-number">1</div>
+                        <div class="formula-text">
+                            <div>半衰次数 = 期望注射间隔 / 半衰期</div>
+                            <div class="formula-desc">计算当前注射距离首次注射的半衰期倍数</div>
+                        </div>
+                    </div>
+                    <div class="formula-item">
+                        <div class="formula-number">2</div>
+                        <div class="formula-text">
+                            <div>注射剂量 = (预期值 - 基础值) × 体重 / 回收率</div>
+                            <div class="formula-desc">根据预期浓度与基础值的差值计算所需剂量</div>
+                        </div>
+                    </div>
+                    <div class="formula-item">
+                        <div class="formula-number">3</div>
+                        <div class="formula-text">
+                            <div>下一基础值 = (上一预期值 + (实际剂量 - 预期剂量) / 体重 × 回收率) / 2</div>
+                            <div class="formula-desc">根据实际注射剂量调整下一周期的基础值</div>
+                        </div>
+                    </div>
+                    <div class="formula-item">
+                        <div class="formula-number">4</div>
+                        <div class="formula-text">
+                            <div>当预期值 ≤ 基础值时，注射剂量 = 0</div>
+                            <div class="formula-desc">终止条件：预期浓度低于基础水平</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 全局变量
+        let injectionData = [];
+
+        // 页面加载时设置默认时间
+        window.onload = function() {
+            const now = new Date();
+            const formatLocalDateTime = (date) => {
+                const offset = date.getTimezoneOffset();
+                const localDate = new Date(date.getTime() - offset * 60 * 1000);
+                return localDate.toISOString().slice(0, 16);
+            };
+            document.getElementById('firstInjectionTime').value = formatLocalDateTime(now);
+        };
+
+        // 根据因子类型更新默认回收率
+        function updateUtilization() {
+            const factorType = document.getElementById('factorType').value;
+            const utilInput = document.getElementById('utilization');
+            if (factorType === '2') {
+                utilInput.value = 200;
+            } else {
+                utilInput.value = 100;
+            }
+        }
+
+        // 生成注射计划表
+        function generateInjectionTable() {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const halfLife = parseFloat(document.getElementById('halfLife').value);
+            const totalHours = parseFloat(document.getElementById('totalHours').value);
+            const firstTimeStr = document.getElementById('firstInjectionTime').value;
+
+            // 验证输入
+            if (isNaN(weight) || weight <= 0) {
+                alert('请输入有效的体重');
+                return;
+            }
+            if (isNaN(halfLife) || halfLife <= 0) {
+                alert('请输入有效的半衰期');
+                return;
+            }
+            if (isNaN(totalHours) || totalHours <= 0) {
+                alert('请输入有效的治疗总时长');
+                return;
+            }
+            if (!firstTimeStr) {
+                alert('请选择首次注射时间');
+                return;
+            }
+
+            // 计算注射次数
+            const injectionCount = Math.ceil(totalHours / halfLife) + 1;
+            
+            // 显示注射次数信息
+            document.getElementById('injectionCount').textContent = injectionCount;
+            document.getElementById('injectionCountInfo').classList.remove('hidden');
+
+            // 生成表格
+            const tbody = document.getElementById('injectionTableBody');
+            tbody.innerHTML = '';
+            injectionData = [];
+
+            const firstTime = new Date(firstTimeStr);
+
+            for (let i = 0; i < injectionCount; i++) {
+                const injectionTime = new Date(firstTime.getTime() + i * halfLife * 60 * 60 * 1000);
+                const timeStr = injectionTime.toLocaleString('zh-CN', {
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>第 ${i + 1} 次</td>
+                    <td class="time-display">${timeStr}</td>
+                    <td><input type="number" id="base_${i}" placeholder="基础值" min="0" max="100" step="0.01" value="${i === 0 ? '0' : ''}"></td>
+                    <td><input type="number" id="expected_${i}" placeholder="预期值" min="0" max="100" step="0.01"></td>
+                    <td><input type="number" id="expectedDose_${i}" readonly placeholder="自动计算"></td>
+                    <td><input type="number" id="actualDose_${i}" placeholder="实际剂量" min="0" step="1"></td>
+                    <td id="status_${i}">-</td>
+                `;
+                tbody.appendChild(row);
+
+                injectionData.push({
+                    index: i,
+                    time: injectionTime,
+                    baseValue: 0,
+                    expectedValue: 0,
+                    expectedDose: 0,
+                    actualDose: 0
+                });
+            }
+
+            // 显示注射计划区域
+            document.getElementById('injectionSection').classList.remove('hidden');
+            document.getElementById('injectionSection').classList.add('fade-in');
+
+            // 绑定输入事件
+            bindInputEvents();
+        }
+
+        // 绑定输入事件
+        function bindInputEvents() {
+            injectionData.forEach((data, index) => {
+                const baseInput = document.getElementById(`base_${index}`);
+                const expectedInput = document.getElementById(`expected_${index}`);
+                const actualInput = document.getElementById(`actualDose_${index}`);
+
+                if (baseInput) {
+                    baseInput.addEventListener('input', () => calculateDose(index));
+                }
+                if (expectedInput) {
+                    expectedInput.addEventListener('input', () => calculateDose(index));
+                }
+                if (actualInput) {
+                    actualInput.addEventListener('input', () => {
+                        calculateDose(index);
+                        updateNextBaseValue(index);
+                    });
+                }
+            });
+        }
+
+        // 计算单个剂量
+        function calculateDose(index) {
+            const weight = parseFloat(document.getElementById('weight').value);
+            const utilization = parseFloat(document.getElementById('utilization').value);
+
+            const baseInput = document.getElementById(`base_${index}`);
+            const expectedInput = document.getElementById(`expected_${index}`);
+            const expectedDoseInput = document.getElementById(`expectedDose_${index}`);
+            const statusCell = document.getElementById(`status_${index}`);
+
+            const baseValue = parseFloat(baseInput.value) || 0;
+            const expectedValue = parseFloat(expectedInput.value) || 0;
+
+            // 计算预期注射剂量
+            // 注射剂量 = (预期值 - 基础值) × 体重 / 回收率
+            let expectedDose = 0;
+            if (expectedValue > baseValue) {
+                expectedDose = (expectedValue - baseValue) * weight / (utilization / 100);
+            }
+
+            // 更新显示
+            if (expectedValue <= baseValue) {
+                expectedDoseInput.value = '0';
+                statusCell.innerHTML = '<span style="color: #95a5a6;">无需注射</span>';
+            } else {
+                expectedDoseInput.value = Math.round(expectedDose);
+                statusCell.innerHTML = '<span style="color: #27ae60;">✓ 正常</span>';
+            }
+
+            // 更新数据
+            injectionData[index].baseValue = baseValue;
+            injectionData[index].expectedValue = expectedValue;
+            injectionData[index].expectedDose = expectedDose;
+        }
+
+        // 更新下一个基础值
+        function updateNextBaseValue(index) {
+            if (index >= injectionData.length - 1) return;
+
+            const weight = parseFloat(document.getElementById('weight').value);
+            const utilization = parseFloat(document.getElementById('utilization').value);
+
+            const actualDoseInput = document.getElementById(`actualDose_${index}`);
+            const nextBaseInput = document.getElementById(`base_${index + 1}`);
+
+            const actualDose = parseFloat(actualDoseInput.value) || 0;
+            const expectedDose = injectionData[index].expectedDose;
+            const currentExpected = injectionData[index].expectedValue;
+
+            // 计算下一基础值
+            // 下一基础值 = (上一预期值 + (实际剂量 - 预期剂量) / 体重 × 回收率) / 2
+            const R = utilization / 100;
+            let nextBaseValue = (currentExpected + (actualDose - expectedDose) / weight * R) / 2;
+
+            // 确保基础值不为负
+            nextBaseValue = Math.max(0, nextBaseValue);
+
+            // 更新下一个基础值输入框
+            nextBaseInput.value = nextBaseValue.toFixed(2);
+
+            // 触发下一个剂量的计算
+            calculateDose(index + 1);
+        }
+
+        // 计算所有剂量
+        function calculateAllDoses() {
+            let totalDose = 0;
+            let validCount = 0;
+
+            injectionData.forEach((data, index) => {
+                calculateDose(index);
+                
+                const actualDoseInput = document.getElementById(`actualDose_${index}`);
+                const actualDose = parseFloat(actualDoseInput.value) || 0;
+                
+                if (actualDose > 0) {
+                    totalDose += actualDose;
+                    validCount++;
+                }
+
+                // 如果不是最后一行，更新下一行的基础值
+                if (index < injectionData.length - 1) {
+                    updateNextBaseValue(index);
+                }
+            });
+
+            // 更新统计信息
+            document.getElementById('totalDose').textContent = totalDose.toLocaleString();
+            document.getElementById('avgDose').textContent = validCount > 0 ? Math.round(totalDose / validCount).toLocaleString() : '0';
+            document.getElementById('injectionTimes').textContent = validCount;
+        }
+
+        // 重置所有
+        function resetAll() {
+            document.getElementById('weight').value = '';
+            document.getElementById('halfLife').value = '';
+            document.getElementById('totalHours').value = '';
+            document.getElementById('utilization').value = '200';
+            document.getElementById('factorType').value = '2';
+            
+            const now = new Date();
+            const formatLocalDateTime = (date) => {
+                const offset = date.getTimezoneOffset();
+                const localDate = new Date(date.getTime() - offset * 60 * 1000);
+                return localDate.toISOString().slice(0, 16);
+            };
+            document.getElementById('firstInjectionTime').value = formatLocalDateTime(now);
+
+            document.getElementById('injectionCountInfo').classList.add('hidden');
+            document.getElementById('injectionSection').classList.add('hidden');
+            document.getElementById('injectionTableBody').innerHTML = '';
+            
+            injectionData = [];
+        }
+    </script>
+</body>
+</html>

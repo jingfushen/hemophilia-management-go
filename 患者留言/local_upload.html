@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>本地影像上传 - 血友病留言系统</title>
+    <link rel="stylesheet" href="../assets/fontawesome/css/all.min.css">
+    <script src="../common/auth.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 0.95rem;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .upload-area {
+            border: 3px dashed #667eea;
+            border-radius: 10px;
+            padding: 50px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f8f9ff;
+            margin-bottom: 30px;
+        }
+
+        .upload-area:hover {
+            border-color: #764ba2;
+            background: #f0f1ff;
+        }
+
+        .upload-area i {
+            font-size: 4rem;
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .upload-area .upload-text {
+            font-size: 1.2rem;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .upload-area .upload-hint {
+            font-size: 0.9rem;
+            color: #999;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .file-list {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .file-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .file-item:hover {
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+
+        .file-icon {
+            font-size: 1.5rem;
+            color: #667eea;
+            margin-right: 15px;
+            width: 30px;
+            text-align: center;
+        }
+
+        .file-info {
+            flex: 1;
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .file-size {
+            font-size: 0.85rem;
+            color: #999;
+        }
+
+        .file-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .remove-btn {
+            background: #e74c3c;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 6px 12px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: all 0.3s ease;
+        }
+
+        .remove-btn:hover {
+            background: #c0392b;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-label {
+            display: block;
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .form-label i {
+            color: #667eea;
+            margin-right: 8px;
+        }
+
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: inherit;
+        }
+
+        .form-input:focus, .form-textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn-container {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .progress-container {
+            background: #f0f0f0;
+            border-radius: 10px;
+            height: 40px;
+            overflow: hidden;
+            display: none;
+            margin-top: 20px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            width: 0%;
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+        }
+
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            border-radius: 8px;
+            font-weight: 600;
+            z-index: 1000;
+            animation: toast 0.3s ease;
+            display: none;
+        }
+
+        .toast.success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .toast.error {
+            background: #e74c3c;
+            color: white;
+        }
+
+        @keyframes toast {
+            from {
+                opacity: 0;
+                transform: translate(-50%, 20px);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 30px;
+        }
+
+        .loading i {
+            font-size: 3rem;
+            color: #667eea;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .info-box {
+            background: #e8f6f3;
+            border-left: 4px solid #27ae60;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+
+        .info-box h4 {
+            color: #27ae60;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .info-box p {
+            color: #555;
+            font-size: 0.85rem;
+            line-height: 1.6;
+        }
+
+        .file-summary {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .file-summary .total-files {
+            font-size: 1rem;
+            color: #333;
+        }
+
+        .file-summary .total-size {
+            font-size: 1rem;
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        .batch-list {
+            margin-top: 20px;
+        }
+
+        .batch-item {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .batch-item h4 {
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 0.95rem;
+        }
+
+        .batch-item .batch-info {
+            font-size: 0.85rem;
+            color: #666;
+        }
+
+        .batch-item .batch-info span {
+            margin-right: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1><i class="fas fa-cloud-upload-alt"></i> 本地影像上传</h1>
+            <p>支持 DICOM (.dcm)、JPG、PNG 等格式，最大50 MiB</p>
+        </div>
+
+        <div class="content">
+            <div class="info-box">
+                <h4><i class="fas fa-info-circle"></i> 使用说明</h4>
+                <p>
+                    1. 选择单个文件或整个文件夹上传<br>
+                    2. 支持 DICOM 医学影像格式 (.dcm, .dicom)<br>
+                    3. 也支持 JPG、PNG 等常见图片格式<br>
+                    4. 单次上传最大50 MiB（50×1024²字节）<br>
+                    5. 上传成功后可在"我的影像"中查看
+                </p>
+            </div>
+
+            <div class="upload-area" id="upload-area">
+                <i class="fas fa-cloud-upload-alt"></i>
+                <div class="upload-text">点击或拖拽文件/文件夹到此处上传</div>
+                <div class="upload-hint">支持 DICOM(.dcm)、JPG、PNG 格式，单次最多50 MiB</div>
+                <input type="file" id="file-input" multiple accept=".dcm,.dicom,.dic,image/*" style="display: none;">
+                <input type="file" id="folder-input" webkitdirectory directory multiple style="display: none;">
+            </div>
+
+            <div class="file-summary" id="file-summary" style="display: none;">
+                <div class="total-files">
+                    <i class="fas fa-file-image"></i> 
+                    <span id="file-count">0</span> 个文件
+                </div>
+                <div class="total-size">
+                    <i class="fas fa-hdd"></i> 
+                    <span id="total-size">0 KB</span>
+                </div>
+            </div>
+
+            <div class="file-list" id="file-list">
+                <div style="text-align: center; color: #999; padding: 30px;">
+                    <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 10px;"></i>
+                    <p>暂无文件，点击上方区域上传</p>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label"><i class="fas fa-sticky-note"></i> 备注说明（可选）</label>
+                <textarea class="form-textarea" id="notes" placeholder="请输入备注信息，如检查部位、检查日期、症状描述等..."></textarea>
+            </div>
+
+            <div class="btn-container">
+                <button class="btn btn-secondary" onclick="clearFiles()">
+                    <i class="fas fa-trash"></i> 清空
+                </button>
+                <button class="btn btn-primary" id="upload-btn" onclick="uploadFiles()">
+                    <i class="fas fa-upload"></i> 开始上传
+                </button>
+            </div>
+
+            <div class="progress-container" id="progress-container">
+                <div class="progress-bar" id="progress-bar">
+                    <span id="progress-text">0%</span>
+                </div>
+            </div>
+
+            <div class="loading" id="loading">
+                <i class="fas fa-spinner fa-spin"></i>
+                <p style="margin-top: 20px; color: #667eea;">正在上传，请稍候...</p>
+            </div>
+
+            <div class="batch-list" id="batch-list">
+                <h3 style="color: #333; margin-bottom: 15px; font-size: 1.2rem;">
+                    <i class="fas fa-list"></i> 上传批次
+                </h3>
+                <div id="existing-batches">
+                    <div class="loading"><i class="fas fa-spinner fa-spin"></i> 加载中...</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+        // ==================== 全局变量 ====================
+        let uploadedFiles = [];
+        let patientInfo = null;
+        // 与 Go 上传处理器的默认 50 MiB 请求体上限保持一致。
+        const MAX_SIZE = 50 * 1024 * 1024;
+        const MAX_SIZE_TEXT = '50 MiB';
+
+        // ==================== 页面初始化 ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            checkLogin();
+            setupEventListeners();
+            loadExistingBatches();
+        });
+
+        // 检查登录状态
+        async function checkLogin() {
+            try {
+                if (!AuthManager.isLoggedIn()) {
+                    showToast('请先登录', 'error');
+                    setTimeout(() => {
+                        window.location.href = './patient_login.html';
+                    }, 2000);
+                    return;
+                }
+                patientInfo = AuthManager.getCurrentUser();
+            } catch (error) {
+                console.error('获取患者信息失败:', error);
+                showToast('获取患者信息失败', 'error');
+            }
+        }
+
+        // 设置事件监听
+        function setupEventListeners() {
+            const uploadArea = document.getElementById('upload-area');
+            const fileInput = document.getElementById('file-input');
+            const folderInput = document.getElementById('folder-input');
+
+            // 拖拽上传
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = '#764ba2';
+                uploadArea.style.background = '#f0f1ff';
+            });
+
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.style.borderColor = '#667eea';
+                uploadArea.style.background = '#f8f9ff';
+            });
+
+            uploadArea.addEventListener('drop', async (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = '#667eea';
+                uploadArea.style.background = '#f8f9ff';
+
+                const items = e.dataTransfer.items;
+                if (items) {
+                    for (const item of items) {
+                        if (item.kind === 'file') {
+                            const entry = item.webkitGetAsEntry();
+                            if (entry) {
+                                await processEntry(entry, '');
+                            }
+                        }
+                    }
+                }
+                updateFileList();
+            });
+
+            // 文件选择
+            fileInput.addEventListener('change', (e) => {
+                Array.from(e.target.files).forEach(file => {
+                    file.relativePath = file.name;
+                    uploadedFiles.push(file);
+                });
+                updateFileList();
+            });
+
+            // 文件夹选择
+            folderInput.addEventListener('change', (e) => {
+                Array.from(e.target.files).forEach(file => {
+                    file.relativePath = file.webkitRelativePath || file.name;
+                    uploadedFiles.push(file);
+                });
+                updateFileList();
+            });
+        }
+
+        // 递归处理文件夹
+        async function processEntry(entry, path) {
+            if (entry.isFile) {
+                return new Promise((resolve) => {
+                    entry.file((file) => {
+                        file.relativePath = path + file.name;
+                        uploadedFiles.push(file);
+                        resolve();
+                    });
+                });
+            } else if (entry.isDirectory) {
+                const reader = entry.createReader();
+                return new Promise((resolve) => {
+                    reader.readEntries(async (entries) => {
+                        for (const subEntry of entries) {
+                            await processEntry(subEntry, path + entry.name + '/');
+                        }
+                        resolve();
+                    });
+                });
+            }
+        }
+
+        // 更新文件列表显示
+        function updateFileList() {
+            if (uploadedFiles.length === 0) {
+                document.getElementById('file-list').innerHTML = `
+                    <div style="text-align: center; color: #999; padding: 30px;">
+                        <i class="fas fa-inbox" style="font-size: 3rem; margin-bottom: 10px;"></i>
+                        <p>暂无文件，点击上方区域上传</p>
+                    </div>
+                `;
+                document.getElementById('file-summary').style.display = 'none';
+                document.getElementById('upload-btn').disabled = true;
+                return;
+            }
+
+            let html = '';
+            uploadedFiles.forEach((file, index) => {
+                const ext = file.name.split('.').pop().toLowerCase();
+                let icon = 'fa-file';
+                if (['dcm', 'dicom', 'dic'].includes(ext)) icon = 'fa-x-ray';
+                else if (['jpg', 'jpeg', 'png', 'bmp', 'tiff'].includes(ext)) icon = 'fa-image';
+                
+                html += `
+                    <div class="file-item">
+                        <i class="fas ${icon} file-icon"></i>
+                        <div class="file-info">
+                            <div class="file-name">${file.name}</div>
+                            <div class="file-size">${formatFileSize(file.size)}</div>
+                        </div>
+                        <div class="file-actions">
+                            <button class="remove-btn" onclick="removeFile(${index})">
+                                <i class="fas fa-trash"></i> 删除
+                            </button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            document.getElementById('file-list').innerHTML = html;
+            
+            // 更新文件摘要
+            const totalSize = uploadedFiles.reduce((sum, f) => sum + f.size, 0);
+            document.getElementById('file-count').textContent = uploadedFiles.length;
+            document.getElementById('total-size').textContent = formatFileSize(totalSize);
+            document.getElementById('file-summary').style.display = 'flex';
+            
+            // 检查总大小
+            if (totalSize > MAX_SIZE) {
+                showToast(`文件总大小超过${MAX_SIZE_TEXT}限制`, 'error');
+                document.getElementById('upload-btn').disabled = true;
+            } else {
+                document.getElementById('upload-btn').disabled = false;
+            }
+        }
+
+        // 移除单个文件
+        function removeFile(index) {
+            uploadedFiles.splice(index, 1);
+            updateFileList();
+        }
+
+        // 清空所有文件
+        function clearFiles() {
+            uploadedFiles = [];
+            document.getElementById('file-input').value = '';
+            document.getElementById('folder-input').value = '';
+            updateFileList();
+        }
+
+        // 上传文件
+        async function uploadFiles() {
+            if (uploadedFiles.length === 0) {
+                showToast('请先选择要上传的文件', 'error');
+                return;
+            }
+
+            const totalSize = uploadedFiles.reduce((sum, f) => sum + f.size, 0);
+            if (totalSize > MAX_SIZE) {
+                showToast(`文件总大小超过${MAX_SIZE_TEXT}限制，请减少文件数量`, 'error');
+                return;
+            }
+
+            if (!patientInfo) {
+                showToast('请先登录', 'error');
+                return;
+            }
+
+            // 显示上传进度
+            const uploadBtn = document.getElementById('upload-btn');
+            const progressBar = document.getElementById('progress-bar');
+            const progressText = document.getElementById('progress-text');
+            const progressContainer = document.getElementById('progress-container');
+            const loading = document.getElementById('loading');
+
+            uploadBtn.disabled = true;
+            uploadBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 上传中...';
+            progressContainer.style.display = 'block';
+            loading.style.display = 'block';
+
+            let uploadedCount = 0;
+            let failedCount = 0;
+            const batchSize = 5; // 每批上传的文件数
+            const batches = [];
+
+            // 分批上传
+            for (let i = 0; i < uploadedFiles.length; i += batchSize) {
+                const batchFiles = uploadedFiles.slice(i, i + batchSize);
+                batches.push(batchFiles);
+            }
+
+            try {
+                for (let batchIndex = 0; batchIndex < batches.length; batchIndex++) {
+                    const batchFiles = batches[batchIndex];
+                    
+                    showToast(`正在上传批次 ${batchIndex + 1}/${batches.length}...`, 'info');
+
+                    const formData = new FormData();
+                    formData.append('patient_id', patientInfo.id);
+                    formData.append('notes', document.getElementById('notes').value);
+
+                    batchFiles.forEach((file, index) => {
+                        formData.append('files[]', file);
+                        formData.append('relative_paths[]', file.relativePath || file.name);
+                    });
+
+                    const response = await AuthManager.authFetch('./api/upload_dicom.php', {
+                        method: 'POST',
+                        body: formData
+                    });
+
+                    const result = await response.json();
+
+                    if (result.success) {
+                        uploadedCount += batchFiles.length;
+                        showToast(`批次 ${batchIndex + 1} 上传成功: ${batchFiles.length} 个文件`, 'success');
+                    } else {
+                        failedCount += batchFiles.length;
+                        showToast(`批次 ${batchIndex + 1} 上传失败: ${result.message}`, 'error');
+                    }
+
+                    // 更新进度条
+                    const totalProgress = ((batchIndex + 1) / batches.length) * 100;
+                    progressBar.style.width = `${totalProgress}%`;
+                    progressText.textContent = `${Math.round(totalProgress)}%`;
+                }
+
+                // 上传完成
+                clearFiles();
+                loadExistingBatches();
+                
+                const successMsg = `上传完成！成功: ${uploadedCount} 个, 失败: ${failedCount} 个`;
+                showToast(successMsg, uploadedCount > 0 ? 'success' : 'error');
+                
+                uploadBtn.disabled = false;
+                uploadBtn.innerHTML = '<i class="fas fa-upload"></i> 开始上传';
+                progressContainer.style.display = 'none';
+                loading.style.display = 'none';
+
+            } catch (error) {
+                console.error('上传错误:', error);
+                showToast('上传失败: ' + error.message, 'error');
+                uploadBtn.disabled = false;
+                uploadBtn.innerHTML = '<i class="fas fa-upload"></i> 开始上传';
+                progressContainer.style.display = 'none';
+                loading.style.display = 'none';
+            }
+        }
+
+        // 加载已存在的上传批次
+        async function loadExistingBatches() {
+            const container = document.getElementById('existing-batches');
+            
+            if (!patientInfo) {
+                container.innerHTML = '<div style="color: #999; text-align: center;">请先登录</div>';
+                return;
+            }
+
+            try {
+                const response = await AuthManager.authFetch(`./api/get_patient_dicom.php?patient_id=${patientInfo.id}`);
+                const result = await response.json();
+
+                if (result.success && result.data && result.data.length > 0) {
+                    let html = '';
+                    result.data.forEach(batch => {
+                        html += `
+                            <div class="batch-item">
+                                <h4><i class="fas fa-file-image"></i> ${batch.folder_name || '未命名批次'}</h4>
+                                <div class="batch-info">
+                                    <span><i class="fas fa-calendar"></i> ${batch.upload_date}</span>
+                                    <span><i class="fas fa-file"></i> ${batch.file_count} 个文件</span>
+                                    <span><i class="fas fa-hdd"></i> ${batch.total_size}</span>
+                                </div>
+                            </div>
+                        `;
+                    });
+                    container.innerHTML = html;
+                } else {
+                    container.innerHTML = '<div style="text-align: center; color: #999; padding: 20px;">暂无上传记录</div>';
+                }
+            } catch (error) {
+                console.error('加载上传批次失败:', error);
+                container.innerHTML = '<div style="text-align: center; color: #e74c3c;">加载失败，请刷新页面重试</div>';
+            }
+        }
+
+        // 格式化文件大小
+        function formatFileSize(bytes) {
+            if (bytes >= 1073741824) {
+                return (bytes / 1073741824).toFixed(2) + ' GB';
+            } else if (bytes >= 1048576) {
+                return (bytes / 1048576).toFixed(2) + ' MB';
+            } else if (bytes >= 1024) {
+                return (bytes / 1024).toFixed(2) + ' KB';
+            } else {
+                return bytes + ' B';
+            }
+        }
+
+        // 显示提示消息
+        function showToast(message, type = 'info') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = `toast ${type}`;
+            toast.style.display = 'block';
+
+            setTimeout(() => {
+                toast.style.display = 'none';
+            }, 3000);
+        }
+    </script>
+</body>
+</html>

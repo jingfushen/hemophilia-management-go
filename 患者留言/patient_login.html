@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>患者登录 - 血友病管理系统</title>
+    <link rel="stylesheet" href="../assets/fontawesome/css/all.min.css">
+    <script src="../common/auth.js"></script>
+    <link rel="stylesheet" id="login-css">
+    <script>(function(){var c=document.getElementById('login-css'),p=window.location.pathname;c.href=p.substring(0,p.lastIndexOf('/')+1)+'css/patient_login_mobile.css';})();</script>
+    <style>
+        /* 统一登录页额外样式 - 模块快捷入口 */
+        .module-quick-links {
+            margin-top: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 12px;
+        }
+        .module-quick-links h4 {
+            font-size: 0.8rem;
+            color: #95a5a6;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+        .module-links-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+        }
+        .module-link-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 10px;
+            background: white;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #2c3e50;
+            font-size: 0.78rem;
+            border: 1px solid #eee;
+            transition: all 0.2s;
+        }
+        .module-link-item:hover {
+            border-color: #667eea;
+            color: #667eea;
+        }
+        .module-link-item i {
+            color: #667eea;
+            font-size: 0.85rem;
+            width: 18px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="login-box">
+            <div class="login-header">
+                <div class="logo-circle">
+                    <i class="fas fa-heartbeat"></i>
+                </div>
+                <h1>患者登录</h1>
+                <p>血友病管理系统</p>
+            </div>
+
+            <form id="loginForm">
+                <div class="form-group">
+                    <label><i class="fas fa-phone"></i>手机号</label>
+                    <input type="tel" id="phone" placeholder="请输入手机号" maxlength="11" required>
+                </div>
+
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i>密码</label>
+                    <div class="input-wrapper">
+                        <input type="password" id="password" placeholder="请输入密码" required>
+                        <button type="button" class="toggle-password" id="togglePassword">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-options">
+                    <label class="remember-me">
+                        <input type="checkbox" id="rememberMe">
+                        <span>记住我</span>
+                    </label>
+                </div>
+
+                <button type="submit" class="login-btn">
+                    <i class="fas fa-sign-in-alt"></i> 登录
+                </button>
+            </form>
+
+            <div class="register-link">
+                还没有账号？ <a href="../患者注射与活性动态/info.html">立即注册</a>
+            </div>
+
+            <div class="divider">
+                <span>快速跳转</span>
+            </div>
+
+            <div class="module-quick-links">
+                <div class="module-links-grid">
+                    <a class="module-link-item" href="../患者留言/patient_dashboard.html">
+                        <i class="fas fa-comments"></i> 留言系统
+                    </a>
+                    <a class="module-link-item" href="../患者个人信息/profile_mobile.html">
+                        <i class="fas fa-id-card"></i> 个人信息
+                    </a>
+                    <a class="module-link-item" href="../患者注射与活性动态/activity_mobile.html">
+                        <i class="fas fa-syringe"></i> 注射管理
+                    </a>
+                    <a class="module-link-item" href="../医学影像浏览器/index.html">
+                        <i class="fas fa-hospital-o"></i> 影像浏览
+                    </a>
+                    <a class="module-link-item" href="../血友病专用AI/index.html">
+                        <i class="fas fa-robot"></i> AI助手
+                    </a>
+                </div>
+            </div>
+
+            <div class="other-links">
+                <a href="../index.html">
+                    <i class="fas fa-home"></i> 返回主页
+                </a>
+                <a href="../医生查看留言/doctor_login.html">
+                    <i class="fas fa-user-md"></i> 医生入口
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 提示消息 -->
+    <div class="toast" id="toast">
+        <i class="fas fa-exclamation-circle"></i> <span id="toastMessage">提示信息</span>
+    </div>
+
+    <script>
+        // ==================== 统一登录逻辑 ====================
+        // 获取 redirect 参数，决定登录成功后跳转到哪个页面
+        const urlParams = new URLSearchParams(window.location.search);
+        const redirectUrl = urlParams.get('redirect') || '../患者留言/patient_dashboard.html';
+
+        // API 地址 - 使用统一的 api 目录
+        const API_BASE = '../api';
+
+        // 密码显示/隐藏
+        document.getElementById('togglePassword').addEventListener('click', function() {
+            const pwd = document.getElementById('password');
+            const icon = this.querySelector('i');
+            if (pwd.type === 'password') {
+                pwd.type = 'text';
+                icon.className = 'fas fa-eye-slash';
+            } else {
+                pwd.type = 'password';
+                icon.className = 'fas fa-eye';
+            }
+        });
+
+        // 提示消息
+        function showToast(message, isSuccess = false) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toastMessage').textContent = message;
+            toast.className = 'toast' + (isSuccess ? ' success' : '') + ' show';
+            setTimeout(() => toast.classList.remove('show'), 3000);
+        }
+
+        // 登录表单提交
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const phone = document.getElementById('phone').value.trim();
+            const password = document.getElementById('password').value;
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const rememberMe = document.getElementById('rememberMe').checked;
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 登录中...';
+
+            try {
+                const response = await fetch(`${API_BASE}/patient_login.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ phone, password })
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    const loginData = result.data || result;
+                    // 统一存储用户信息
+                    const patientInfo = {
+                        id: loginData.id,
+                        phone: loginData.phone,
+                        name: loginData.name,
+                        age: loginData.age,
+                        gender: loginData.gender,
+                        province: loginData.province,
+                        city: loginData.city,
+                        hemophilia_type: loginData.hemophilia_type || 'A',
+                        baseline_activity: parseFloat(loginData.baseline_activity) || 0,
+                        weight: parseFloat(loginData.weight) || 0,
+                        half_life: loginData.half_life ? parseFloat(loginData.half_life) : null,
+                        recovery_rate: loginData.recovery_rate ? parseFloat(loginData.recovery_rate) : null,
+                        inhibitor: loginData.inhibitor || 0,
+                    };
+
+                    // 使用 AuthManager 存储会话和 Go API 返回的 Bearer token。
+                    AuthManager.setCurrentUser(
+                        patientInfo,
+                        'patient',
+                        loginData.token || result.token,
+                        loginData.expires_at || result.expires_at
+                    );
+
+                    if (rememberMe) {
+                        localStorage.setItem('rememberedPhone', phone);
+                    } else {
+                        localStorage.removeItem('rememberedPhone');
+                    }
+
+                    showToast('登录成功！', true);
+                    setTimeout(() => {
+                        window.location.href = redirectUrl;
+                    }, 800);
+                } else {
+                    showToast(result.message || '手机号或密码错误');
+                }
+            } catch (error) {
+                console.error('登录错误:', error);
+                showToast('网络错误，请检查网络连接');
+            } finally {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-sign-in-alt"></i> 登录';
+            }
+        });
+
+        // 自动填充记住的手机号
+        window.onload = function() {
+            const remembered = localStorage.getItem('rememberedPhone');
+            if (remembered) {
+                document.getElementById('phone').value = remembered;
+                document.getElementById('rememberMe').checked = true;
+            }
+            // 如果已登录，直接跳转
+            if (AuthManager.isLoggedIn()) {
+                showToast('已自动登录，正在跳转...', true);
+                setTimeout(() => {
+                    window.location.href = redirectUrl;
+                }, 800);
+            }
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,608 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    
+    <!-- 性能优化 Meta -->
+    <meta name="description" content="血友病管理系统 - 为患者和医生提供全方位的健康管理服务">
+    <meta name="keywords" content="血友病,医疗管理,患者管理,医生管理">
+    
+    <!-- 禁止搜索引擎索引（内网穿透场景） -->
+    <meta name="robots" content="noindex, nofollow">
+    
+    <!-- 预加载关键资源（全部资源均为同源本地文件，内网/离线可用） -->
+    <link rel="preload" href="common/auth.js" as="script">
+    <link rel="preload" href="common/resource-optimizer.js" as="script">
+    <link rel="preload" href="assets/fontawesome/css/all.min.css" as="style">
+    
+    <title>血友病管理系统 - 主入口</title>
+    
+    <!-- 关键 CSS 内联（首屏渲染优化） -->
+    <style>
+        /* 关键CSS - 内联以加快首屏渲染 */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Microsoft YaHei', 'Segoe UI', 'PingFang SC', sans-serif;
+            line-height: 1.6;
+            color: #333;
+        }
+        
+        .min-h-screen {
+            min-height: 100vh;
+        }
+        
+        .bg-gradient-main {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .max-w-7xl {
+            max-width: 80rem;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .mx-auto {
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .px-4 {
+            padding-left: 1rem;
+            padding-right: 1rem;
+        }
+        
+        .py-12 {
+            padding-top: 3rem;
+            padding-bottom: 3rem;
+        }
+        
+        .text-center {
+            text-align: center;
+        }
+        
+        .text-white {
+            color: #fff;
+        }
+        
+        .text-4xl {
+            font-size: 2.25rem;
+            line-height: 2.5rem;
+        }
+        
+        .font-bold {
+            font-weight: 700;
+        }
+        
+        .mb-4 {
+            margin-bottom: 1rem;
+        }
+        
+        .text-lg {
+            font-size: 1.125rem;
+            line-height: 1.75rem;
+        }
+        
+        .max-w-2xl {
+            max-width: 42rem;
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* 移动端优化 */
+        @media (max-width: 768px) {
+            .text-4xl {
+                font-size: 1.875rem;
+                line-height: 2.25rem;
+            }
+        }
+    </style>
+    
+    <!-- 非关键CSS延迟加载 -->
+    <link rel="stylesheet" href="assets/fontawesome/css/all.min.css">
+    
+    <!-- Tailwind CSS（本地发布副本，不再依赖外部 CDN） -->
+    <script src="assets/vendor/tailwind/tailwind.js" defer></script>
+    
+    <!-- 资源优化器 -->
+    <script src="common/resource-optimizer.js"></script>
+    
+    <!-- 完整的样式表 -->
+    <style>
+        * {
+            font-family: 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif;
+        }
+        
+        .bg-gradient-main {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        
+        .bg-gradient-patient {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+        
+        .bg-gradient-doctor {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+        
+        .card-hover {
+            transition: all 0.3s ease;
+        }
+        
+        .card-hover:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.15);
+        }
+        
+        .module-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn-patient {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-patient:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(17, 153, 142, 0.4);
+        }
+        
+        .btn-doctor {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            transition: all 0.3s ease;
+        }
+        
+        .btn-doctor:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px rgba(79, 172, 254, 0.4);
+        }
+        
+        .icon-circle {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+        }
+        
+        .pulse-animation {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+        }
+        
+        .fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .slide-in-left {
+            animation: slideInLeft 0.6s ease-out;
+        }
+        
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        .slide-in-right {
+            animation: slideInRight 0.6s ease-out;
+        }
+        
+        @keyframes slideInRight {
+            from {
+                opacity: 0;
+                transform: translateX(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+        
+        /* 移动端适配样式 */
+        @media (max-width: 768px) {
+            .mobile-container {
+                max-width: 100%;
+                padding: 0 16px;
+            }
+            
+            .mobile-header {
+                padding: 12px 16px;
+            }
+            
+            .mobile-header-title {
+                font-size: 1.1rem;
+            }
+            
+            .mobile-welcome h1 {
+                font-size: 1.5rem !important;
+                line-height: 1.3;
+            }
+            
+            .mobile-welcome p {
+                font-size: 0.9rem !important;
+            }
+            
+            .mobile-module-card {
+                padding: 20px !important;
+                margin-bottom: 16px;
+            }
+            
+            .mobile-icon-circle {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+            
+            .mobile-module-title {
+                font-size: 1.25rem;
+            }
+            
+            .mobile-feature-item {
+                padding: 12px !important;
+            }
+            
+            .mobile-feature-icon {
+                width: 40px !important;
+                height: 40px !important;
+            }
+            
+            .mobile-btn {
+                padding: 14px !important;
+                font-size: 1rem !important;
+            }
+            
+            .mobile-features-grid {
+                grid-template-columns: repeat(2, 1fr) !important;
+                gap: 12px !important;
+            }
+            
+            .mobile-feature-box {
+                padding: 16px 8px !important;
+            }
+            
+            .mobile-feature-box i {
+                font-size: 2rem !important;
+            }
+            
+            .mobile-feature-box h3 {
+                font-size: 0.85rem !important;
+            }
+            
+            .mobile-feature-box p {
+                font-size: 0.7rem !important;
+            }
+            
+            main {
+                padding-top: 20px !important;
+                padding-bottom: 20px !important;
+            }
+            
+            .mobile-footer {
+                padding: 16px !important;
+            }
+        }
+        
+        /* 小屏幕手机额外优化 */
+        @media (max-width: 480px) {
+            .mobile-welcome h1 {
+                font-size: 1.25rem !important;
+            }
+            
+            .mobile-module-card {
+                padding: 16px !important;
+            }
+            
+            .mobile-feature-item h3 {
+                font-size: 0.9rem;
+            }
+            
+            .mobile-feature-item p {
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body class="bg-gradient-main min-h-screen">
+    <!-- 顶部导航栏 -->
+    <nav class="bg-white/10 backdrop-blur-md border-b border-white/20 sticky top-0 z-50 mobile-header">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mobile-container">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center">
+                    <i class="fa fa-heartbeat text-white text-2xl mr-3 pulse-animation"></i>
+                    <span class="text-white text-xl font-bold mobile-header-title">血友病管理系统</span>
+                </div>
+                <div class="text-white/80 text-sm">
+                    <i class="fa fa-calendar mr-1"></i>
+                    <span id="current-date"></span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主要内容区域 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 mobile-container">
+        <!-- 欢迎标题 -->
+        <div class="text-center mb-12 fade-in mobile-welcome">
+            <h1 class="text-4xl md:text-5xl font-bold text-white mb-4">
+                欢迎使用血友病管理系统
+            </h1>
+            <p class="text-white/80 text-lg max-w-2xl mx-auto">
+                为患者和医生提供全方位的健康管理服务，包括个人信息管理、活性动态追踪、在线留言、医学影像浏览等功能
+            </p>
+        </div>
+
+        <!-- 模块选择区域 -->
+        <div class="grid md:grid-cols-2 gap-8 max-w-5xl mx-auto">
+            <!-- 患者模块 -->
+            <div class="module-card rounded-2xl p-8 card-hover slide-in-left mobile-module-card">
+                <div class="flex items-center mb-6">
+                    <div class="icon-circle bg-gradient-patient text-white mr-4 mobile-icon-circle">
+                        <i class="fa fa-user"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800 mobile-module-title">患者模块</h2>
+                        <p class="text-gray-500">Patient Module</p>
+                    </div>
+                </div>
+                
+                <p class="text-gray-600 mb-6">
+                    为患者提供个人信息管理、活性动态记录和在线留言功能，帮助您更好地管理健康状况。
+                </p>
+
+                <!-- 患者功能列表 -->
+                <div class="space-y-3 mb-6">
+                    <a href="患者个人信息/profile_mobile.html" class="flex items-center p-4 rounded-xl bg-gray-50 hover:bg-green-50 transition-colors group mobile-feature-item">
+                        <div class="w-12 h-12 rounded-lg bg-gradient-patient flex items-center justify-center text-white mr-4 group-hover:scale-110 transition-transform mobile-feature-icon">
+                            <i class="fa fa-id-card"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-gray-800">个人信息管理</h3>
+                            <p class="text-sm text-gray-500">管理个人资料和基本信息</p>
+                        </div>
+                        <i class="fa fa-chevron-right text-gray-400 group-hover:text-green-500 transition-colors"></i>
+                    </a>
+
+                    <a href="患者注射与活性动态/activity_mobile.html" class="flex items-center p-4 rounded-xl bg-gray-50 hover:bg-green-50 transition-colors group mobile-feature-item">
+                        <div class="w-12 h-12 rounded-lg bg-gradient-patient flex items-center justify-center text-white mr-4 group-hover:scale-110 transition-transform mobile-feature-icon">
+                            <i class="fa fa-line-chart"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-gray-800">活性动态</h3>
+                            <p class="text-sm text-gray-500">记录和查看活性因子动态</p>
+                        </div>
+                        <i class="fa fa-chevron-right text-gray-400 group-hover:text-green-500 transition-colors"></i>
+                    </a>
+
+                    <a href="患者留言/patient_dashboard.html" class="flex items-center p-4 rounded-xl bg-gray-50 hover:bg-green-50 transition-colors group mobile-feature-item">
+                        <div class="w-12 h-12 rounded-lg bg-gradient-patient flex items-center justify-center text-white mr-4 group-hover:scale-110 transition-transform mobile-feature-icon">
+                            <i class="fa fa-comments"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-gray-800">患者留言</h3>
+                            <p class="text-sm text-gray-500">与医生在线沟通交流</p>
+                        </div>
+                        <i class="fa fa-chevron-right text-gray-400 group-hover:text-green-500 transition-colors"></i>
+                    </a>
+
+                    <a href="血友病专用AI/index.html" class="flex items-center p-4 rounded-xl bg-gray-50 hover:bg-green-50 transition-colors group mobile-feature-item">
+                        <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white mr-4 group-hover:scale-110 transition-transform mobile-feature-icon">
+                            <i class="fa fa-robot"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-gray-800">AI健康助手 <span style="display:inline-block;font-size:0.65rem;padding:1px 6px;border-radius:8px;background:linear-gradient(135deg,#f39c12,#e67e22);color:#fff;vertical-align:middle;margin-left:4px;font-weight:500;">测试版</span></h3>
+                            <p class="text-sm text-gray-500">智能问答，个性化健康建议</p>
+                        </div>
+                        <i class="fa fa-chevron-right text-gray-400 group-hover:text-green-500 transition-colors"></i>
+                    </a>
+                </div>
+
+                <button onclick="location.href='患者个人信息/profile_mobile.html'" class="btn-patient w-full py-4 rounded-xl text-white font-semibold text-lg mobile-btn">
+                    <i class="fa fa-sign-in mr-2"></i>进入患者模块
+                </button>
+                
+                <!-- 注册选项 -->
+                <div class="mt-4 text-center">
+                    <p class="text-gray-500 text-sm mb-2">还没有账号？</p>
+                    <a href="患者注射与活性动态/info.html" class="inline-flex items-center px-6 py-2 rounded-lg border-2 border-green-500 text-green-600 font-medium hover:bg-green-50 transition-colors">
+                        <i class="fa fa-user-plus mr-2"></i>注册新账号
+                    </a>
+                </div>
+            </div>
+
+            <!-- 医生模块 -->
+            <div class="module-card rounded-2xl p-8 card-hover slide-in-right mobile-module-card">
+                <div class="flex items-center mb-6">
+                    <div class="icon-circle bg-gradient-doctor text-white mr-4 mobile-icon-circle">
+                        <i class="fa fa-user-md"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800 mobile-module-title">医生模块</h2>
+                        <p class="text-gray-500">Doctor Module</p>
+                    </div>
+                </div>
+                
+                <p class="text-gray-600 mb-6">
+                    为医生提供患者管理系统和留言查看功能，帮助您高效管理患者信息和沟通。
+                </p>
+
+                <!-- 医生功能列表 -->
+                <div class="space-y-3 mb-6">
+                    <a href="医生管理系统/doctor.html" class="flex items-center p-4 rounded-xl bg-gray-50 hover:bg-blue-50 transition-colors group mobile-feature-item">
+                        <div class="w-12 h-12 rounded-lg bg-gradient-doctor flex items-center justify-center text-white mr-4 group-hover:scale-110 transition-transform mobile-feature-icon">
+                            <i class="fa fa-users"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-gray-800">医生管理系统</h3>
+                            <p class="text-sm text-gray-500">管理患者信息和健康数据</p>
+                        </div>
+                        <i class="fa fa-chevron-right text-gray-400 group-hover:text-blue-500 transition-colors"></i>
+                    </a>
+                
+                    <a href="医生查看留言/doctor_login.html" class="flex items-center p-4 rounded-xl bg-gray-50 hover:bg-blue-50 transition-colors group mobile-feature-item">
+                        <div class="w-12 h-12 rounded-lg bg-gradient-doctor flex items-center justify-center text-white mr-4 group-hover:scale-110 transition-transform mobile-feature-icon">
+                            <i class="fa fa-envelope"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-gray-800">查看留言</h3>
+                            <p class="text-sm text-gray-500">查看和回复患者留言</p>
+                        </div>
+                        <i class="fa fa-chevron-right text-gray-400 group-hover:text-blue-500 transition-colors"></i>
+                    </a>
+                
+                    <a href="半衰期计算器/half_life_mobile.html" class="flex items-center p-4 rounded-xl bg-gray-50 hover:bg-blue-50 transition-colors group mobile-feature-item">
+                        <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-purple-500 to-indigo-600 flex items-center justify-center text-white mr-4 group-hover:scale-110 transition-transform mobile-feature-icon">
+                            <i class="fa fa-calculator"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-gray-800">药代动力学计算器</h3>
+                            <p class="text-sm text-gray-500">半衰期、剂量，利用率计算</p>
+                        </div>
+                        <i class="fa fa-chevron-right text-gray-400 group-hover:text-blue-500 transition-colors"></i>
+                    </a>
+                
+                    <a href="医学影像浏览器/index.html" class="flex items-center p-4 rounded-xl bg-gray-50 hover:bg-blue-50 transition-colors group mobile-feature-item">
+                        <div class="w-12 h-12 rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white mr-4 group-hover:scale-110 transition-transform mobile-feature-icon">
+                            <i class="fa fa-hospital-o"></i>
+                        </div>
+                        <div class="flex-1">
+                            <h3 class="font-semibold text-gray-800">医学影像浏览</h3>
+                            <p class="text-sm text-gray-500">查看和管理医学影像资料</p>
+                        </div>
+                        <i class="fa fa-chevron-right text-gray-400 group-hover:text-blue-500 transition-colors"></i>
+                    </a>
+                
+
+                </div>
+
+                <button onclick="location.href='医生管理系统/doctor.html'" class="btn-doctor w-full py-4 rounded-xl text-white font-semibold text-lg mobile-btn">
+                    <i class="fa fa-sign-in mr-2"></i>进入医生模块
+                </button>
+            </div>
+        </div>
+
+        <!-- 系统特点 -->
+        <div class="mt-16 grid md:grid-cols-4 gap-6 max-w-5xl mx-auto fade-in mobile-features-grid">
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 text-center text-white mobile-feature-box">
+                <i class="fa fa-shield text-4xl mb-3"></i>
+                <h3 class="font-semibold mb-1">安全可靠</h3>
+                <p class="text-sm text-white/70">数据加密保护</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 text-center text-white mobile-feature-box">
+                <i class="fa fa-mobile text-4xl mb-3"></i>
+                <h3 class="font-semibold mb-1">移动适配</h3>
+                <p class="text-sm text-white/70">支持多端访问</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 text-center text-white mobile-feature-box">
+                <i class="fa fa-bolt text-4xl mb-3"></i>
+                <h3 class="font-semibold mb-1">快速响应</h3>
+                <p class="text-sm text-white/70">实时数据同步</p>
+            </div>
+            <div class="bg-white/10 backdrop-blur-sm rounded-xl p-6 text-center text-white mobile-feature-box">
+                <i class="fa fa-headphones text-4xl mb-3"></i>
+                <h3 class="font-semibold mb-1">专业支持</h3>
+                <p class="text-sm text-white/70">医疗团队服务</p>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-white/10 backdrop-blur-md border-t border-white/20 mt-12 mobile-footer">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 mobile-container">
+            <div class="text-center text-white/70 text-sm">
+                <p>&copy;  血友病管理系统 - 该系统仅用于非商用目的。</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // 显示当前日期
+        function updateDate() {
+            const now = new Date();
+            const options = { year: 'numeric', month: 'long', day: 'numeric', weekday: 'long' };
+            const dateElement = document.getElementById('current-date');
+            if (dateElement) {
+                dateElement.textContent = now.toLocaleDateString('zh-CN', options);
+            }
+        }
+        updateDate();
+
+        // 添加页面加载动画
+        document.addEventListener('DOMContentLoaded', function() {
+            // 使用 requestAnimationFrame 优化动画性能
+            requestAnimationFrame(() => {
+                const cards = document.querySelectorAll('.module-card');
+                cards.forEach((card, index) => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    
+                    setTimeout(() => {
+                        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, index * 150); // 缩短延迟时间
+                });
+            });
+        });
+        
+        // 添加错误处理
+        window.addEventListener('error', function(e) {
+            console.error('页面错误:', e.message);
+        });
+        
+        // 监听网络状态变化
+        if ('connection' in navigator) {
+            navigator.connection.addEventListener('change', function() {
+            });
+        }
+    </script>
+</body>
+</html>

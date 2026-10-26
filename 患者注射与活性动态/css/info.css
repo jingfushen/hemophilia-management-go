@@ -1,0 +1,624 @@
+/* 血友病患者注册系统样式 */
+/* 文件路径: 患者注射与活性动态/css/info.css */
+
+/* ==================== 基础重置样式 ==================== */
+* {
+    /* 全局重置样式：应用到所有元素 */
+    margin: 0;
+    /* 清除默认外边距，不同浏览器默认边距不同，重置可确保一致性 */
+    padding: 0;
+    /* 清除默认内边距 */
+    box-sizing: border-box;
+    /* 盒模型设置：元素的宽度和高度包含边框和内边距，便于精确控制尺寸 */
+    font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+    /* 字体栈：优先使用Segoe UI，其次微软雅黑，最后系统默认无衬线字体 */
+}
+
+body {
+    /* 页面主体样式：控制整个页面的背景和基本布局 */
+    background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+    /* 背景渐变：135度角从浅灰蓝到灰蓝的渐变，0%和100%指定颜色停止点 */
+    min-height: 100vh;
+    /* 最小高度为视口高度的100%，确保背景色覆盖整个屏幕 */
+    display: flex;
+    /* 使用Flexbox弹性布局，便于元素排列 */
+    flex-direction: column;
+    /* Flex主轴方向为垂直方向（列），使子元素垂直堆叠 */
+    align-items: center;
+    /* Flex交叉轴对齐方式为居中，使子元素水平居中 */
+    padding: 20px;
+    /* 内边距20像素，防止内容紧贴屏幕边缘 */
+    color: #333;
+    /* 默认文字颜色为深灰色，确保良好的可读性 */
+}
+
+.header {
+    /* 页面头部区域样式：包含标题和说明文字 */
+    text-align: center;
+    /* 文字居中对齐 */
+    margin-bottom: 30px;
+    /* 底部外边距30像素，与下方内容保持间距 */
+    width: 100%;
+    /* 宽度100%，占据整个可用宽度 */
+    max-width: 900px;
+    /* 最大宽度900像素，防止在大屏幕上过度拉伸 */
+}
+
+.header h1 {
+    /* 主标题样式 */
+    color: #2c3e50;
+    /* 深蓝灰色文字，提供良好的视觉层次 */
+    margin-bottom: 10px;
+    /* 底部外边距10像素，与副标题保持距离 */
+    font-size: 2.5rem;
+    /* 字体大小2.5倍根元素字体大小（通常为40px），突出显示 */
+}
+
+.header p {
+    /* 副标题/说明文字样式 */
+    color: #7f8c8d;
+    /* 中灰色文字，视觉上次于主标题 */
+    font-size: 1.1rem;
+    /* 字体大小1.1倍根元素字体（约17.6px） */
+}
+
+.container {
+    /* 主容器样式：包裹表单和信息面板 */
+    display: flex;
+    /* Flexbox弹性布局 */
+    flex-wrap: wrap;
+    /* 允许子元素在空间不足时换行，实现响应式布局 */
+    justify-content: center;
+    /* 主轴（水平）居中对齐 */
+    gap: 30px;
+    /* 子元素之间的间隙30像素 */
+    width: 100%;
+    /* 宽度100% */
+    max-width: 1200px;
+    /* 最大宽度1200像素 */
+}
+
+.form-container {
+    /* 表单容器样式：左侧主要表单区域 */
+    background-color: white;
+    /* 白色背景，与灰色渐变背景形成对比 */
+    border-radius: 15px;
+    /* 15像素圆角，使边角柔和 */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    /* 阴影效果：水平0，垂直10px，模糊30px，透明度10%的黑色阴影，增加立体感 */
+    padding: 30px;
+    /* 内边距30像素 */
+    flex: 1;
+    /* Flex增长因子1，允许元素扩展填充可用空间 */
+    min-width: 300px;
+    /* 最小宽度300像素，确保在小屏幕上仍有足够显示空间 */
+    max-width: 700px;
+    /* 最大宽度700像素 */
+}
+
+.info-panel {
+    /* 信息面板样式：右侧数据库信息区域 */
+    background-color: white;
+    /* 白色背景 */
+    border-radius: 15px;
+    /* 15像素圆角 */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    /* 阴影效果与表单容器一致 */
+    padding: 30px;
+    /* 内边距30像素 */
+    flex: 1;
+    /* Flex增长因子1 */
+    min-width: 300px;
+    /* 最小宽度300像素 */
+    max-width: 400px;
+    /* 最大宽度400像素，比表单容器窄 */
+}
+
+/* 横向系统信息面板样式 */
+.info-panel-horizontal {
+    background-color: white;
+    /* 白色背景 */
+    border-radius: 15px;
+    /* 15像素圆角 */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    /* 阴影效果 */
+    padding: 25px 30px;
+    /* 内边距 */
+    width: 100%;
+    /* 宽度100% */
+    max-width: 1200px;
+    /* 最大宽度 */
+    margin-bottom: 20px;
+    /* 底部外边距 */
+}
+
+.info-panel-horizontal h3 {
+    color: #2c3e50;
+    /* 深蓝灰色文字 */
+    margin-bottom: 20px;
+    /* 底部外边距 */
+    padding-bottom: 10px;
+    /* 底部内边距 */
+    border-bottom: 2px solid #f1f1f1;
+    /* 底部边框 */
+    font-size: 1.3rem;
+    /* 字体大小 */
+}
+
+.info-grid {
+    display: grid;
+    /* CSS Grid布局 */
+    grid-template-columns: repeat(4, 1fr);
+    /* 4列等宽 */
+    gap: 20px;
+    /* 网格间隙 */
+}
+
+.info-grid .info-item {
+    margin-bottom: 0;
+    /* 移除底部外边距 */
+}
+
+.info-grid .info-item h4 {
+    color: #3498db;
+    /* 蓝色文字 */
+    margin-bottom: 10px;
+    /* 底部外边距 */
+    display: flex;
+    /* Flexbox布局 */
+    align-items: center;
+    /* 垂直居中 */
+    gap: 8px;
+    /* 图标与文字间隙 */
+    font-size: 1rem;
+    /* 字体大小 */
+}
+
+.info-grid .info-item p {
+    color: #555;
+    /* 中深灰色文字 */
+    line-height: 1.6;
+    /* 行高 */
+    font-size: 0.9rem;
+    /* 字体大小 */
+    margin-bottom: 5px;
+    /* 底部外边距 */
+}
+
+.form-group {
+    /* 表单组样式：每个表单项的容器 */
+    margin-bottom: 20px;
+    /* 底部外边距20像素，分隔各个表单项 */
+}
+
+label {
+    /* 表单标签样式 */
+    display: block;
+    /* 块级显示，独占一行 */
+    margin-bottom: 8px;
+    /* 底部外边距8像素，与输入框保持距离 */
+    font-weight: 600;
+    /* 字体粗细600（半粗体），突出标签 */
+    color: #2c3e50;
+    /* 深蓝灰色文字 */
+}
+
+input, select {
+    /* 输入框和下拉选择框的通用样式 */
+    width: 100%;
+    /* 宽度100%，填满容器 */
+    padding: 12px 15px;
+    /* 内边距：上下12px，左右15px，提供舒适的点击区域 */
+    border: 2px solid #ddd;
+    /* 2像素实线边框，浅灰色 */
+    border-radius: 8px;
+    /* 8像素圆角 */
+    font-size: 16px;
+    /* 字体大小16像素，确保在移动设备上不自动缩放 */
+    transition: border-color 0.3s;
+    /* 边框颜色过渡动画，0.3秒内平滑变化 */
+}
+
+input:focus, select:focus {
+    /* 输入框获得焦点时的样式 */
+    border-color: #3498db;
+    /* 边框变为蓝色，提供视觉反馈 */
+    outline: none;
+    /* 移除浏览器默认的轮廓线 */
+}
+
+.radio-group {
+    /* 单选按钮组样式 */
+    display: flex;
+    /* Flexbox布局 */
+    gap: 20px;
+    /* 子元素间隙20像素 */
+    margin-top: 5px;
+    /* 顶部外边距5像素 */
+}
+
+.radio-option {
+    /* 单个单选选项容器 */
+    display: flex;
+    /* Flexbox布局 */
+    align-items: center;
+    /* 垂直居中对齐 */
+}
+
+.radio-option input {
+    /* 单选按钮样式 */
+    width: auto;
+    /* 宽度自动，不填满容器 */
+    margin-right: 8px;
+    /* 右侧外边距8像素，与标签文字保持距离 */
+}
+
+.half-width {
+    /* 半宽布局容器：用于并排放置两个表单项 */
+    display: flex;
+    /* Flexbox布局 */
+    gap: 15px;
+    /* 子元素间隙15像素 */
+}
+
+.half-width .form-group {
+    /* 半宽布局中的表单组 */
+    flex: 1;
+    /* 每个表单组占据相等的空间 */
+}
+
+.submit-btn {
+    /* 提交按钮样式 */
+    background-color: #3498db;
+    /* 蓝色背景 */
+    color: white;
+    /* 白色文字 */
+    border: none;
+    /* 无边框 */
+    border-radius: 8px;
+    /* 8像素圆角 */
+    padding: 15px;
+    /* 内边距15像素 */
+    font-size: 18px;
+    /* 字体大小18像素 */
+    font-weight: 600;
+    /* 半粗体 */
+    cursor: pointer;
+    /* 鼠标悬停时显示手型光标 */
+    width: 100%;
+    /* 宽度100% */
+    transition: background-color 0.3s;
+    /* 背景色过渡动画 */
+    margin-top: 10px;
+    /* 顶部外边距10像素 */
+}
+
+.submit-btn:hover {
+    /* 提交按钮悬停状态 */
+    background-color: #2980b9;
+    /* 背景色变为深蓝色 */
+}
+
+.info-panel h3 {
+    /* 信息面板标题样式 */
+    color: #2c3e50;
+    /* 深蓝灰色文字 */
+    margin-bottom: 20px;
+    /* 底部外边距20像素 */
+    padding-bottom: 10px;
+    /* 底部内边距10像素 */
+    border-bottom: 2px solid #f1f1f1;
+    /* 底部边框，浅灰色，分隔标题与内容 */
+}
+
+.info-item {
+    /* 信息项容器样式 */
+    margin-bottom: 20px;
+    /* 底部外边距20像素，分隔各个信息块 */
+}
+
+.info-item h4 {
+    /* 信息项小标题样式 */
+    color: #3498db;
+    /* 蓝色文字 */
+    margin-bottom: 8px;
+    /* 底部外边距8像素 */
+    display: flex;
+    /* Flexbox布局，用于图标和文字对齐 */
+    align-items: center;
+    /* 垂直居中对齐 */
+    gap: 10px;
+    /* 图标与文字间隙10像素 */
+}
+
+.info-item p {
+    /* 信息项段落文字样式 */
+    color: #555;
+    /* 中深灰色文字 */
+    line-height: 1.5;
+    /* 行高1.5倍，提高可读性 */
+}
+
+.sql-preview {
+    /* SQL代码预览区域样式 */
+    background-color: #f8f9fa;
+    /* 浅灰色背景 */
+    border-radius: 8px;
+    /* 8像素圆角 */
+    padding: 15px;
+    /* 内边距15像素 */
+    font-family: 'Courier New', monospace;
+    /* 等宽字体，代码显示更清晰 */
+    font-size: 14px;
+    /* 字体大小14像素 */
+    overflow-x: auto;
+    /* 水平方向内容溢出时显示滚动条 */
+    margin-top: 20px;
+    /* 顶部外边距20像素 */
+    border-left: 4px solid #3498db;
+    /* 左侧蓝色边框，突出显示 */
+}
+
+.required {
+    /* 必填标记样式（红色星号） */
+    color: #e74c3c;
+    /* 红色文字 */
+}
+
+.error {
+    /* 错误提示信息样式 */
+    color: #e74c3c;
+    /* 红色文字 */
+    font-size: 14px;
+    /* 字体大小14像素 */
+    margin-top: 5px;
+    /* 顶部外边距5像素 */
+    display: none;
+    /* 默认隐藏，验证失败时通过JavaScript显示 */
+}
+
+.success-message {
+    /* 成功提示消息样式 */
+    background-color: #d4edda;
+    /* 浅绿色背景 */
+    color: #155724;
+    /* 深绿色文字 */
+    padding: 15px;
+    /* 内边距15像素 */
+    border-radius: 8px;
+    /* 8像素圆角 */
+    margin-bottom: 20px;
+    /* 底部外边距20像素 */
+    display: none;
+    /* 默认隐藏，提交成功后通过JavaScript显示 */
+}
+
+.footer {
+    /* 页脚样式 */
+    margin-top: 30px;
+    /* 顶部外边距30像素 */
+    text-align: center;
+    /* 文字居中对齐 */
+    color: #7f8c8d;
+    /* 中灰色文字 */
+    font-size: 0.9rem;
+    /* 字体大小0.9倍根元素 */
+    width: 100%;
+    /* 宽度100% */
+    max-width: 900px;
+    /* 最大宽度900像素 */
+}
+
+/* 返回主页按钮容器 */
+.back-home-container {
+    margin-top: 20px;
+    /* 顶部外边距20像素 */
+    width: 100%;
+    /* 宽度100% */
+    max-width: 900px;
+    /* 最大宽度900像素 */
+    display: flex;
+    /* Flexbox布局 */
+    justify-content: center;
+    /* 水平居中 */
+}
+
+/* 返回主页按钮样式 */
+.back-home-btn {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    /* 渐变背景 */
+    color: white;
+    /* 白色文字 */
+    border: none;
+    /* 无边框 */
+    border-radius: 25px;
+    /* 圆角 */
+    padding: 12px 30px;
+    /* 内边距 */
+    font-size: 16px;
+    /* 字体大小 */
+    font-weight: 600;
+    /* 半粗体 */
+    cursor: pointer;
+    /* 手型光标 */
+    transition: all 0.3s ease;
+    /* 过渡动画 */
+    display: flex;
+    /* Flexbox布局 */
+    align-items: center;
+    /* 垂直居中 */
+    gap: 8px;
+    /* 图标与文字间隙 */
+    box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+    /* 阴影效果 */
+}
+
+.back-home-btn:hover {
+    transform: translateY(-2px);
+    /* 悬停时上移 */
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.6);
+    /* 增强阴影 */
+}
+
+.back-home-btn:active {
+    transform: translateY(0);
+    /* 点击时复位 */
+}
+
+/* ==================== 移动端响应式样式 ==================== */
+
+@media (max-width: 768px) {
+    /* 媒体查询：当屏幕宽度小于等于768px时应用的样式（响应式设计） */
+
+    body {
+        padding: 10px;
+        /* 减小页面内边距 */
+    }
+
+    .header {
+        margin-bottom: 20px;
+        /* 减小头部间距 */
+    }
+
+    .header h1 {
+        /* 小屏幕时减小标题字号 */
+        font-size: 1.5rem;
+        /* 字体大小1.5倍根元素 */
+        line-height: 1.3;
+        /* 增加行高 */
+    }
+
+    .header p {
+        font-size: 0.9rem;
+        /* 减小说明文字字号 */
+    }
+
+    .container {
+        gap: 15px;
+        /* 减小容器间隙 */
+    }
+
+    .form-container, .info-panel {
+        padding: 20px;
+        /* 减小内边距 */
+        min-width: auto;
+        /* 移除最小宽度限制 */
+        width: 100%;
+        /* 宽度100% */
+    }
+
+    .form-header {
+        margin-bottom: 20px;
+        /* 减小表单头部间距 */
+    }
+
+    .form-header i {
+        font-size: 1.5rem;
+        /* 减小图标大小 */
+    }
+
+    .form-header h2 {
+        font-size: 1.3rem;
+        /* 减小标题字号 */
+    }
+
+    .half-width {
+        /* 小屏幕时半宽布局改为垂直堆叠 */
+        flex-direction: column;
+        /* Flex方向改为垂直列 */
+        gap: 0;
+        /* 移除间隙 */
+    }
+
+    .form-group {
+        margin-bottom: 15px;
+        /* 减小表单组间距 */
+    }
+
+    label {
+        font-size: 0.95rem;
+        /* 减小标签字号 */
+        margin-bottom: 6px;
+        /* 减小标签与输入框间距 */
+    }
+
+    input, select {
+        padding: 10px 12px;
+        /* 减小输入框内边距 */
+        font-size: 16px;
+        /* 保持16px防止iOS缩放 */
+    }
+
+    .radio-group {
+        flex-direction: column;
+        /* 单选按钮垂直排列 */
+        gap: 10px;
+        /* 减小间隙 */
+    }
+
+    .submit-btn {
+        padding: 12px;
+        /* 减小按钮内边距 */
+        font-size: 16px;
+        /* 减小按钮字号 */
+    }
+
+    .info-panel h3 {
+        font-size: 1.1rem;
+        /* 减小信息面板标题字号 */
+        margin-bottom: 15px;
+        /* 减小间距 */
+    }
+
+    .info-item {
+        margin-bottom: 15px;
+        /* 减小信息项间距 */
+    }
+
+    .info-item h4 {
+        font-size: 0.95rem;
+        /* 减小信息项标题字号 */
+    }
+
+    .info-item p {
+        font-size: 0.85rem;
+        /* 减小信息项正文字号 */
+    }
+
+    .sql-preview {
+        padding: 12px;
+        /* 减小SQL预览区内边距 */
+        font-size: 12px;
+        /* 减小代码字号 */
+    }
+
+    .footer {
+        font-size: 0.8rem;
+        /* 减小页脚字号 */
+    }
+
+    .back-home-btn {
+        padding: 10px 25px;
+        /* 减小按钮内边距 */
+        font-size: 14px;
+        /* 减小按钮字号 */
+    }
+
+    /* 响应式：横向信息面板在小屏幕上改为垂直堆叠 */
+    .info-grid {
+        grid-template-columns: 1fr;
+        /* 单列布局 */
+        gap: 15px;
+        /* 减小间隙 */
+    }
+
+    .info-panel-horizontal {
+        padding: 20px;
+        /* 减小内边距 */
+    }
+
+    .info-panel-horizontal h3 {
+        font-size: 1.1rem;
+        /* 减小标题字号 */
+    }
+}

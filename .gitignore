@@ -1,0 +1,21 @@
+# Local runtime state (secrets, database password, demo accounts, binaries, logs)
+.runtime/
+.runtime-*/
+.env
+*.secret
+
+# Patient uploads are private data and must never enter version control
+uploads/*
+!uploads/.gitkeep
+
+# Build artifacts
+bin/*.exe
+flutter_app/build/
+flutter_app/.dart_tool/
+**/.dart_tool/
+*.log
+
+# OS noise
+.DS_Store
+Thumbs.db
+desktop.ini

@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>医生工作台 - 血友病留言系统</title>
+    <link rel="stylesheet" href="../assets/fontawesome/css/all.min.css">
+    <script src="../common/auth.js"></script>
+    <link rel="stylesheet" id="dashboard-css">
+    <script>
+        (function() {
+            var css = document.getElementById('dashboard-css');
+            var path = window.location.pathname;
+            var base = path.substring(0, path.lastIndexOf('/') + 1);
+            css.href = base + 'css/doctor_dashboard.css';
+        })();
+    </script>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="navbar-brand">
+            <i class="fa fa-heartbeat"></i>
+            <span>血友病留言系统</span>
+            <span class="navbar-badge">医生端</span>
+        </div>
+        <div class="navbar-user">
+            <span>
+                <i class="fa fa-user-md"></i>
+                <span id="doctor-name">医生</span>
+                <span id="doctor-hospital" style="margin-left: 8px; color: #9ca3af;"></span>
+            </span>
+            <button id="logout-btn"><i class="fa fa-sign-out"></i> 退出</button>
+        </div>
+    </nav>
+
+    <div class="main-container">
+        <aside class="sidebar">
+            <nav class="sidebar-nav">
+                <a href="#" class="nav-item active" data-page="messages">
+                    <i class="fa fa-comments-o"></i>
+                    <span>留言管理</span>
+                    <span id="pending-count" class="nav-badge hidden">0</span>
+                </a>
+                <a href="#" class="nav-item" data-page="profile">
+                    <i class="fa fa-user-circle"></i>
+                    <span>个人信息</span>
+                </a>
+            </nav>
+            <div class="sidebar-stats">
+                <h3>今日统计</h3>
+                <div class="stat-card">
+                    <p>新留言</p>
+                    <div class="value" id="stat-new">0</div>
+                </div>
+                <div class="stat-card">
+                    <p>待回复</p>
+                    <div class="value" id="stat-pending">0</div>
+                </div>
+                <div class="stat-card">
+                    <p>已回复</p>
+                    <div class="value" id="stat-replied">0</div>
+                </div>
+            </div>
+        </aside>
+
+        <main class="content">
+            <div id="page-messages">
+                <h1 class="page-title"><i class="fa fa-comments-o"></i>留言管理</h1>
+                <p class="page-subtitle">查看和回复患者留言</p>
+
+                <div class="filter-bar">
+                    <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+                        <select id="filter-department">
+                            <option value="all">全部科室</option>
+                            <option value="血液内科">血液内科</option>
+                            <option value="关节与运动医学科">关节与运动医学科</option>
+                            <option value="康复科">康复科</option>
+                            <option value="普通外科">普通外科</option>
+                            <option value="牙科">牙科</option>
+                            <option value="心理与精神科">心理与精神科</option>
+                            <option value="神经内科或外科">神经内科或外科</option>
+                        </select>
+                        <select id="filter-antibody">
+                            <option value="all">全部抗体</option>
+                            <option value="yes">有抗体</option>
+                            <option value="no">无抗体</option>
+                        </select>
+                        <select id="filter-status">
+                            <option value="all">全部状态</option>
+                            <option value="pending">待回复</option>
+                            <option value="replied">已回复</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div id="messages-list" class="messages-list">
+                    <div class="loading-state">
+                        <i class="fa fa-spinner fa-spin"></i>
+                        <p>加载中...</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="page-profile" style="display: none;">
+                <h1 class="page-title"><i class="fa fa-user-circle"></i>个人信息</h1>
+                <p class="page-subtitle">查看医生基本信息</p>
+                <div class="filter-bar">
+                    <div id="profile-info">
+                        <p style="color: #9ca3af; text-align: center;">加载中...</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="reply-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3><i class="fa fa-reply"></i>回复留言</h3>
+                <button class="close-btn" id="close-reply-modal-btn" type="button">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="reply-original">
+                    <div class="reply-original-header">
+                        <div id="modal-tags"></div>
+                        <span class="message-time" id="modal-time"></span>
+                    </div>
+                    <div style="margin-bottom: 12px;">
+                        <span id="modal-patient-info" style="color: #6b7280; font-size: 14px;"></span>
+                    </div>
+                    <div id="modal-content" class="reply-original-content"></div>
+                </div>
+
+                <div id="modal-images" class="message-images" style="display: none;"></div>
+                <div id="modal-dicom" style="display: none; margin-bottom: 20px;"></div>
+
+                <div class="form-group">
+                    <label><i class="fa fa-edit"></i>回复内容 <span style="color: #ef4444;">*</span></label>
+                    <textarea id="reply-content" placeholder="请输入您的回复建议..."></textarea>
+                </div>
+                <div class="form-actions">
+                    <button class="btn btn-secondary" id="cancel-reply-btn" type="button">取消</button>
+                    <button class="btn btn-primary" id="submit-reply-btn" type="button">
+                        <i class="fa fa-paper-plane"></i> 提交回复
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="image-viewer" class="image-viewer">
+        <button class="image-viewer-close" id="close-image-viewer-btn" type="button">&times;</button>
+        <button class="image-viewer-nav" style="left: 20px;" id="prev-image-btn" type="button">
+            <i class="fa fa-chevron-left"></i>
+        </button>
+        <img id="viewer-image" src="" alt="">
+        <button class="image-viewer-nav" style="right: 20px;" id="next-image-btn" type="button">
+            <i class="fa fa-chevron-right"></i>
+        </button>
+    </div>
+
+    <script>
+        const API_BASE_URL = (() => {
+            const currentPath = window.location.pathname;
+            const decodedPath = decodeURIComponent(currentPath);
+            if (currentPath.includes('/医生查看留言/') || decodedPath.includes('/医生查看留言/')) {
+                return './api';
+            }
+            return '/api';
+        })();
+
+        const doctorInfo = (() => {
+            const stored = localStorage.getItem('doctorInfo') || sessionStorage.getItem('doctorInfo');
+            if (stored) {
+                try {
+                    return JSON.parse(stored);
+                } catch (e) {
+                    console.error('解析医生信息失败:', e);
+                    return null;
+                }
+            }
+            return null;
+        })();
+
+        if (doctorInfo && (!AuthManager.isLoggedIn() || AuthManager.getLoginType() !== 'doctor')) {
+            AuthManager.setCurrentUser({ ...doctorInfo, phone: doctorInfo.phone || '' }, 'doctor', doctorInfo.token);
+        }
+
+        if (!doctorInfo) {
+            window.location.href = 'doctor_login.html?redirect=' + encodeURIComponent(window.location.href);
+        } else {
+            document.getElementById('doctor-name').textContent = doctorInfo.name;
+            document.getElementById('doctor-hospital').textContent = doctorInfo.hospital;
+        }
+
+        document.querySelectorAll('.nav-item').forEach(item => {
+            item.addEventListener('click', function(e) {
+                e.preventDefault();
+                document.querySelectorAll('.nav-item').forEach(nav => nav.classList.remove('active'));
+                this.classList.add('active');
+                const page = this.dataset.page;
+                document.getElementById('page-messages').style.display = page === 'messages' ? 'block' : 'none';
+                document.getElementById('page-profile').style.display = page === 'profile' ? 'block' : 'none';
+                if (page === 'messages') loadMessages();
+                else if (page === 'profile') loadProfile();
+            });
+        });
+
+        document.getElementById('logout-btn').addEventListener('click', function() {
+            if (confirm('确定要退出登录吗？')) {
+                localStorage.removeItem('doctorInfo');
+                sessionStorage.removeItem('doctorInfo');
+                AuthManager.logout();
+                window.location.href = 'doctor_login.html';
+            }
+        });
+
+        document.getElementById('filter-department').addEventListener('change', loadMessages);
+        document.getElementById('filter-antibody').addEventListener('change', loadMessages);
+        document.getElementById('filter-status').addEventListener('change', loadMessages);
+
+        let currentMessages = [];
+        let currentReplyMessageId = null;
+        let currentImages = [];
+        let currentImageIndex = 0;
+
+        function clearNode(node) {
+            while (node && node.firstChild) {
+                node.removeChild(node.firstChild);
+            }
+        }
+
+        function createElement(tagName, className, text) {
+            const element = document.createElement(tagName);
+            if (className) element.className = className;
+            if (text !== undefined && text !== null) element.textContent = String(text);
+            return element;
+        }
+
+        function appendIcon(parent, className) {
+            parent.appendChild(createElement('i', className));
+        }
+
+        function setButtonContent(button, iconClass, label) {
+            clearNode(button);
+            appendIcon(button, iconClass);
+            button.appendChild(document.createTextNode(` ${label}`));
+        }
+
+        function displayValue(value, fallback = '-') {
+            return value === undefined || value === null || value === '' ? fallback : String(value);
+        }
+
+        function setStatusMessage(container, iconClass, message) {
+            clearNode(container);
+            const emptyState = createElement('div', 'empty-state');
+            appendIcon(emptyState, iconClass);
+            emptyState.appendChild(createElement('p', '', message));
+            container.appendChild(emptyState);
+        }
+
+        function renderLoading(container) {
+            clearNode(container);
+            const loading = createElement('div', 'loading-state');
+            appendIcon(loading, 'fa fa-spinner fa-spin');
+            loading.appendChild(createElement('p', '', '加载中...'));
+            container.appendChild(loading);
+        }
+
+        // Only HTTPS URLs and relative URLs that resolve to this origin may be used as images.
+        // In particular, javascript:, data:, blob:, protocol-relative, and backslash URLs are rejected.
+        function sanitizeImageURL(rawURL) {
+            if (typeof rawURL !== 'string') return null;
+            const value = rawURL.trim();
+            if (!value || /[\u0000-\u001f\u007f]/.test(value) || value.includes('\\')) return null;
+            if (/^(?:javascript|data|vbscript|file|blob):/i.test(value)) return null;
+
+            let parsed;
+            try {
+                parsed = new URL(value, window.location.href);
+            } catch (error) {
+                return null;
+            }
+
+            if (parsed.protocol === 'https:') return parsed.href;
+            if (/^[a-z][a-z\d+.-]*:/i.test(value)) return null;
+            if (parsed.origin !== window.location.origin) return null;
+            if (parsed.protocol !== 'http:') return null;
+            return parsed.href;
+        }
+
+        function normalizeImages(images) {
+            if (!Array.isArray(images)) return [];
+            return images.map(sanitizeImageURL).filter(url => url !== null);
+        }
+
+        function appendImages(container, images) {
+            clearNode(container);
+            const safeImages = normalizeImages(images);
+            safeImages.forEach((imageURL, index) => {
+                const image = createElement('img');
+                image.src = imageURL;
+                image.alt = `留言图片 ${index + 1}`;
+                image.loading = 'lazy';
+                image.referrerPolicy = 'no-referrer';
+                image.addEventListener('click', () => openImageViewer(safeImages, index));
+                container.appendChild(image);
+            });
+            return safeImages;
+        }
+
+        function hasDicomBatch(message) {
+            return message && message.dicom_batch_id !== undefined &&
+                message.dicom_batch_id !== null && String(message.dicom_batch_id).trim() !== '';
+        }
+
+        function appendTag(parent, className, text) {
+            parent.appendChild(createElement('span', className, text));
+        }
+
+        function appendMetaItem(parent, label, value) {
+            const item = createElement('div', 'message-meta-item');
+            item.appendChild(createElement('span', '', label));
+            item.appendChild(createElement('span', '', value));
+            parent.appendChild(item);
+        }
+
+        function appendDicomNotice(container) {
+            clearNode(container);
+            const dicom = createElement('div', 'message-dicom');
+            const info = createElement('div', 'message-dicom-info');
+            appendIcon(info, 'fa fa-file-image-o');
+            const copy = createElement('div');
+            copy.appendChild(createElement('p', '', '已上传医学影像'));
+            copy.appendChild(createElement('small', '', '医生端暂不具备影像查看权限，当前接口仅允许患者本人访问'));
+            info.appendChild(copy);
+            dicom.appendChild(info);
+            container.appendChild(dicom);
+        }
+
+        function renderMessage(message) {
+            const isPending = message.status === 'pending';
+            const statusClass = isPending ? 'pending' : 'replied';
+            const card = createElement('div', `message-card ${statusClass}`);
+
+            const header = createElement('div', 'message-header');
+            const tags = createElement('div', 'message-tags');
+            appendTag(tags, `tag ${message.antibody === 'yes' ? 'tag-antibody-yes' : 'tag-antibody-no'}`,
+                message.antibody === 'yes' ? '有抗体' : '无抗体');
+            appendTag(tags, 'tag tag-department', displayValue(message.department, '未分类'));
+            if (hasDicomBatch(message)) {
+                const dicomTag = createElement('span', 'tag tag-dicom');
+                appendIcon(dicomTag, 'fa fa-file-image-o');
+                dicomTag.appendChild(document.createTextNode(' 有影像'));
+                tags.appendChild(dicomTag);
+            }
+            header.appendChild(tags);
+
+            const status = createElement('div');
+            status.style.textAlign = 'right';
+            appendTag(status, `tag tag-status${statusClass === 'replied' ? ' replied' : ''}`,
+                isPending ? '待回复' : '已回复');
+            status.appendChild(createElement('p', 'message-time', displayValue(message.created_at)));
+            header.appendChild(status);
+            card.appendChild(header);
+
+            const meta = createElement('div', 'message-meta');
+            appendMetaItem(meta, '患者：', displayValue(message.patient_name, '匿名'));
+            appendMetaItem(meta, '年龄：', `${displayValue(message.age, '未知')}岁`);
+            appendMetaItem(meta, '地区：', `${displayValue(message.province, '')} ${displayValue(message.city, '')}`.trim() || '-');
+            card.appendChild(meta);
+
+            const contact = createElement('div', 'message-contact');
+            const phone = createElement('span');
+            appendIcon(phone, 'fa fa-phone');
+            phone.appendChild(document.createTextNode(displayValue(message.phone)));
+            contact.appendChild(phone);
+            const insurance = createElement('span');
+            appendIcon(insurance, 'fa fa-credit-card');
+            insurance.appendChild(document.createTextNode(displayValue(message.medical_insurance_type)));
+            contact.appendChild(insurance);
+            card.appendChild(contact);
+
+            card.appendChild(createElement('div', 'message-content', displayValue(message.content, '')));
+
+            const safeImages = normalizeImages(message.images);
+            if (safeImages.length > 0) {
+                const images = createElement('div', 'message-images');
+                appendImages(images, safeImages);
+                card.appendChild(images);
+            }
+
+            if (hasDicomBatch(message)) {
+                const dicomContainer = createElement('div');
+                appendDicomNotice(dicomContainer);
+                card.appendChild(dicomContainer);
+            }
+
+            if (message.reply && typeof message.reply === 'object') {
+                const reply = createElement('div', 'message-reply');
+                const replyHeader = createElement('div', 'message-reply-header');
+                appendIcon(replyHeader, 'fa fa-check-circle');
+                replyHeader.appendChild(document.createTextNode(` 医生 ${displayValue(message.reply.doctor_name, '医生')} 已回复`));
+                reply.appendChild(replyHeader);
+                reply.appendChild(createElement('div', 'message-reply-content', displayValue(message.reply.content, '')));
+                card.appendChild(reply);
+            }
+
+            if (isPending && message.id !== undefined && message.id !== null) {
+                const actions = createElement('div', 'message-actions');
+                const replyButton = createElement('button', 'btn-reply');
+                replyButton.type = 'button';
+                appendIcon(replyButton, 'fa fa-reply');
+                replyButton.appendChild(document.createTextNode(' 回复'));
+                replyButton.addEventListener('click', () => openReplyModal(message.id));
+                actions.appendChild(replyButton);
+                card.appendChild(actions);
+            }
+
+            return card;
+        }
+
+        async function loadMessages() {
+            const messagesList = document.getElementById('messages-list');
+            const departmentFilter = document.getElementById('filter-department').value;
+            const antibodyFilter = document.getElementById('filter-antibody').value;
+            const statusFilter = document.getElementById('filter-status').value;
+            renderLoading(messagesList);
+
+            try {
+                const params = new URLSearchParams({
+                    department: departmentFilter,
+                    antibody: antibodyFilter,
+                    status: statusFilter
+                });
+                const response = await AuthManager.authFetch(`${API_BASE_URL}/get_messages.php?${params.toString()}`);
+                const result = await response.json();
+
+                if (!result || result.success !== true) {
+                    setStatusMessage(messagesList, 'fa fa-exclamation-circle', `加载失败：${displayValue(result && result.message, '未知错误')}`);
+                    return;
+                }
+
+                const data = result.data && typeof result.data === 'object' ? result.data : {};
+                const statistics = data.statistics && typeof data.statistics === 'object' ? data.statistics : {};
+                currentMessages = Array.isArray(data.messages) ? data.messages.filter(message => message && typeof message === 'object') : [];
+
+                document.getElementById('stat-new').textContent = displayValue(statistics.today_new, '0');
+                document.getElementById('stat-pending').textContent = displayValue(statistics.pending, '0');
+                document.getElementById('stat-replied').textContent = displayValue(statistics.replied, '0');
+
+                const pendingBadge = document.getElementById('pending-count');
+                if (Number(statistics.pending) > 0) {
+                    pendingBadge.textContent = displayValue(statistics.pending, '0');
+                    pendingBadge.classList.remove('hidden');
+                } else {
+                    pendingBadge.classList.add('hidden');
+                }
+
+                if (currentMessages.length === 0) {
+                    setStatusMessage(messagesList, 'fa fa-inbox', '暂无符合条件的留言');
+                    return;
+                }
+
+                clearNode(messagesList);
+                currentMessages.forEach(message => messagesList.appendChild(renderMessage(message)));
+            } catch (error) {
+                console.error('加载留言错误:', error);
+                setStatusMessage(messagesList, 'fa fa-exclamation-circle', '加载失败，请稍后重试');
+            }
+        }
+
+        function openReplyModal(messageId) {
+            const message = currentMessages.find(item => item && item.id === messageId);
+            if (!message) return;
+
+            currentReplyMessageId = messageId;
+            const modalTags = document.getElementById('modal-tags');
+            clearNode(modalTags);
+            appendTag(modalTags, `tag ${message.antibody === 'yes' ? 'tag-antibody-yes' : 'tag-antibody-no'}`,
+                message.antibody === 'yes' ? '有抗体' : '无抗体');
+            appendTag(modalTags, 'tag tag-department', displayValue(message.department, '未分类'));
+            document.getElementById('modal-time').textContent = displayValue(message.created_at);
+            document.getElementById('modal-patient-info').textContent =
+                `${displayValue(message.patient_name, '匿名')}，${displayValue(message.age, '未知')}岁，${displayValue(message.province, '')} ${displayValue(message.city, '')} | ${displayValue(message.phone)}`;
+            document.getElementById('modal-content').textContent = displayValue(message.content, '');
+            document.getElementById('reply-content').value = '';
+
+            const imagesContainer = document.getElementById('modal-images');
+            const safeImages = appendImages(imagesContainer, message.images);
+            imagesContainer.style.display = safeImages.length > 0 ? 'grid' : 'none';
+
+            const dicomContainer = document.getElementById('modal-dicom');
+            if (hasDicomBatch(message)) {
+                appendDicomNotice(dicomContainer);
+                dicomContainer.style.display = 'block';
+            } else {
+                clearNode(dicomContainer);
+                dicomContainer.style.display = 'none';
+            }
+
+            document.getElementById('reply-modal').classList.add('show');
+        }
+
+        function closeReplyModal() {
+            document.getElementById('reply-modal').classList.remove('show');
+            currentReplyMessageId = null;
+        }
+
+        async function submitReply() {
+            if (currentReplyMessageId === null || currentReplyMessageId === undefined) return;
+
+            const content = document.getElementById('reply-content').value.trim();
+            if (!content) {
+                alert('请输入回复内容');
+                return;
+            }
+
+            const submitBtn = document.getElementById('submit-reply-btn');
+            submitBtn.disabled = true;
+            setButtonContent(submitBtn, 'fa fa-spinner fa-spin', '提交中...');
+
+            try {
+                const response = await AuthManager.authFetch(`${API_BASE_URL}/reply_message.php`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        message_id: currentReplyMessageId,
+                        doctor_id: doctorInfo.id,
+                        reply_content: content
+                    })
+                });
+
+                const result = await response.json();
+                if (result.success) {
+                    alert('回复成功！');
+                    closeReplyModal();
+                    loadMessages();
+                } else {
+                    alert('回复失败：' + displayValue(result.message, '未知错误'));
+                }
+            } catch (error) {
+                console.error('回复错误:', error);
+                alert('回复失败，请稍后重试');
+            } finally {
+                submitBtn.disabled = false;
+                setButtonContent(submitBtn, 'fa fa-paper-plane', '提交回复');
+            }
+        }
+
+        function appendProfileField(parent, label, value) {
+            const field = createElement('div');
+            const labelElement = createElement('label');
+            labelElement.style.display = 'block';
+            labelElement.style.fontSize = '14px';
+            labelElement.style.color = '#9ca3af';
+            labelElement.style.marginBottom = '6px';
+            labelElement.textContent = label;
+            field.appendChild(labelElement);
+            const valueElement = createElement('p');
+            valueElement.style.fontSize = '18px';
+            valueElement.style.fontWeight = '500';
+            valueElement.style.color = '#1f2937';
+            valueElement.textContent = displayValue(value);
+            field.appendChild(valueElement);
+            parent.appendChild(field);
+        }
+
+        async function loadProfile() {
+            const profileInfo = document.getElementById('profile-info');
+            try {
+                const params = new URLSearchParams({ doctor_id: String(doctorInfo.id) });
+                const response = await AuthManager.authFetch(`${API_BASE_URL}/get_doctor_info.php?${params.toString()}`);
+                const result = await response.json();
+
+                if (result.success && result.data && typeof result.data === 'object') {
+                    const doctor = result.data;
+                    clearNode(profileInfo);
+                    const grid = createElement('div');
+                    grid.style.display = 'grid';
+                    grid.style.gridTemplateColumns = 'repeat(2, 1fr)';
+                    grid.style.gap = '20px';
+                    appendProfileField(grid, '姓名', doctor.name);
+                    appendProfileField(grid, '手机号', doctor.phone);
+                    appendProfileField(grid, '隶属医院', doctor.hospital);
+                    appendProfileField(grid, '科室', doctor.department);
+                    profileInfo.appendChild(grid);
+                } else {
+                    clearNode(profileInfo);
+                    const error = createElement('p');
+                    error.style.color = '#9ca3af';
+                    error.style.textAlign = 'center';
+                    error.textContent = '加载失败';
+                    profileInfo.appendChild(error);
+                }
+            } catch (error) {
+                console.error('加载个人信息错误:', error);
+                clearNode(profileInfo);
+                const errorMessage = createElement('p');
+                errorMessage.style.color = '#9ca3af';
+                errorMessage.style.textAlign = 'center';
+                errorMessage.textContent = '加载失败，请稍后重试';
+                profileInfo.appendChild(errorMessage);
+            }
+        }
+
+        function openImageViewer(images, index) {
+            const safeImages = normalizeImages(images);
+            if (safeImages.length === 0) return;
+            currentImages = safeImages;
+            currentImageIndex = Number.isInteger(index) && index >= 0 && index < safeImages.length ? index : 0;
+            const viewerImage = document.getElementById('viewer-image');
+            viewerImage.src = currentImages[currentImageIndex];
+            viewerImage.alt = `留言图片 ${currentImageIndex + 1}`;
+            document.getElementById('image-viewer').classList.add('show');
+            updateImageNav();
+        }
+
+        function closeImageViewer() {
+            document.getElementById('image-viewer').classList.remove('show');
+            document.getElementById('viewer-image').src = '';
+            currentImages = [];
+            currentImageIndex = 0;
+        }
+
+        function showPrevImage() {
+            if (currentImageIndex > 0) {
+                currentImageIndex--;
+                document.getElementById('viewer-image').src = currentImages[currentImageIndex];
+                document.getElementById('viewer-image').alt = `留言图片 ${currentImageIndex + 1}`;
+                updateImageNav();
+            }
+        }
+
+        function showNextImage() {
+            if (currentImageIndex < currentImages.length - 1) {
+                currentImageIndex++;
+                document.getElementById('viewer-image').src = currentImages[currentImageIndex];
+                document.getElementById('viewer-image').alt = `留言图片 ${currentImageIndex + 1}`;
+                updateImageNav();
+            }
+        }
+
+        function updateImageNav() {
+            document.getElementById('prev-image-btn').style.visibility = currentImageIndex === 0 ? 'hidden' : 'visible';
+            document.getElementById('next-image-btn').style.visibility = currentImageIndex === currentImages.length - 1 ? 'hidden' : 'visible';
+        }
+
+        document.getElementById('close-reply-modal-btn').addEventListener('click', closeReplyModal);
+        document.getElementById('cancel-reply-btn').addEventListener('click', closeReplyModal);
+        document.getElementById('submit-reply-btn').addEventListener('click', submitReply);
+        document.getElementById('close-image-viewer-btn').addEventListener('click', closeImageViewer);
+        document.getElementById('prev-image-btn').addEventListener('click', showPrevImage);
+        document.getElementById('next-image-btn').addEventListener('click', showNextImage);
+
+        document.getElementById('image-viewer').addEventListener('click', function(event) {
+            if (event.target === this) closeImageViewer();
+        });
+
+        document.addEventListener('keydown', function(event) {
+            if (!document.getElementById('image-viewer').classList.contains('show')) return;
+            if (event.key === 'Escape') closeImageViewer();
+            else if (event.key === 'ArrowLeft') showPrevImage();
+            else if (event.key === 'ArrowRight') showNextImage();
+        });
+
+        loadMessages();
+    </script>
+</body>
+</html>

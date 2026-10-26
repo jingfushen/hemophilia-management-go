@@ -1,0 +1,76 @@
+<view class="container">
+  <view class="header">
+    <image class="logo" src="/assets/icons/logo.png" mode="aspectFit"></image>
+    <text class="title">血友病患者服务平台</text>
+    <text class="subtitle">为您提供便捷的医疗健康管理服务</text>
+  </view>
+
+  <view class="login-section" wx:if="{{!isLoggedIn}}">
+    <view class="form-group">
+      <text class="label">身份证号</text>
+      <input class="input" type="idcard" placeholder="请输入身份证号" value="{{idCard}}" bindinput="onIdCardInput" maxlength="18"/>
+    </view>
+    <view class="form-group">
+      <text class="label">密码</text>
+      <input class="input" type="password" placeholder="请输入密码" value="{{password}}" bindinput="onPasswordInput"/>
+    </view>
+    <button class="btn-login" bindtap="handleLogin" loading="{{loading}}">登录</button>
+    <view class="register-link">
+      <text bindtap="goToRegister">没有账号？点击注册</text>
+    </view>
+  </view>
+
+  <view class="menu-section" wx:if="{{isLoggedIn}}">
+    <view class="user-info">
+      <image class="avatar" src="/assets/icons/avatar.png"></image>
+      <view class="user-detail">
+        <text class="user-name">{{userInfo.name || '患者'}}</text>
+        <text class="user-id">ID: {{patientId}}</text>
+      </view>
+    </view>
+
+    <view class="menu-list">
+      <view class="menu-item" bindtap="goToMessage">
+        <view class="menu-icon" style="background-color: #3498db;">
+          <text class="iconfont">💬</text>
+        </view>
+        <text class="menu-text">患者留言</text>
+        <text class="menu-arrow">›</text>
+      </view>
+
+      <view class="menu-item" bindtap="goToProfile">
+        <view class="menu-icon" style="background-color: #27ae60;">
+          <text class="iconfont">👤</text>
+        </view>
+        <text class="menu-text">个人信息</text>
+        <text class="menu-arrow">›</text>
+      </view>
+
+      <view class="menu-item" bindtap="goToActivity">
+        <view class="menu-icon" style="background-color: #e67e22;">
+          <text class="iconfont">💉</text>
+        </view>
+        <text class="menu-text">注射记录</text>
+        <text class="menu-arrow">›</text>
+      </view>
+
+      <view class="menu-item" bindtap="goToCalculator">
+        <view class="menu-icon" style="background-color: #9b59b6;">
+          <text class="iconfont">🧮</text>
+        </view>
+        <text class="menu-text">半衰期计算</text>
+        <text class="menu-arrow">›</text>
+      </view>
+
+      <view class="menu-item" bindtap="goToAI">
+        <view class="menu-icon" style="background-color: #1abc9c;">
+          <text class="iconfont">🤖</text>
+        </view>
+        <text class="menu-text">AI助手</text>
+        <text class="menu-arrow">›</text>
+      </view>
+    </view>
+
+    <button class="btn-logout" bindtap="handleLogout">退出登录</button>
+  </view>
+</view>
