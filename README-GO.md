@@ -26,7 +26,8 @@ go test ./...
 - 生成运行密钥和账号：`$HOME/.local/share/hemophilia-go/secrets/` 下的
   `auth.secret`、`db.pass`、`mysql-root.pass`、`demo.env`（原生文件系统、权限 600、
   不进入仓库）。私有 MySQL 的 root 口令在首次启动时自动设置，空口令无法登录；
-- 在 `127.0.0.1:18082` 前台启动 Go 服务，供启动器托管和停止。
+- 在 `127.0.0.1:18082` 前台启动 Go 服务，供启动器托管和停止。患者上传的影像
+保存在 `$HOME/.local/share/hemophilia-go/uploads`（原生文件系统、700 权限），不再写入项目所在盘。
 
 ```bash
 ./scripts/build-server.sh     # 交叉编译 .runtime/bin（Linux）和 bin/*.exe（Windows）
