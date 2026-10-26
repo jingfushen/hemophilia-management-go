@@ -20,6 +20,20 @@ LOGS="$STATE_DIR/logs"
 UPLOAD_DIR="$STATE_DIR/uploads"
 DB_DIR="${HEMOPHILIA_DB_DIR:-$STATE_DIR/mysql}"
 DB_PORT="${HEMOPHILIA_DB_PORT:-3307}"
+
+# Optional local overrides (for example DEEPSEEK_API_KEY). The file lives next
+# to the other generated state and is never committed.
+if [ ! -f "$STATE_DIR/env" ]; then
+  ( umask 077; cat > "$STATE_DIR/env" <<'EOF'
+# Optional local environment overrides for this deployment.
+# Examples:
+# DEEPSEEK_API_KEY=sk-xxxxxxxx
+# CORS_ALLOWED_ORIGINS=http://127.0.0.1:18082
+EOF
+  )
+fi
+# shellcheck disable=SC1090
+set -a; . "$STATE_DIR/env"; set +a
 DB_NAME="hemophilia_db"
 DB_USER="hemophilia"
 MYSQLD="${MYSQLD:-/usr/sbin/mysqld}"

@@ -28,6 +28,9 @@ go test ./...
   不进入仓库）。私有 MySQL 的 root 口令在首次启动时自动设置，空口令无法登录；
 - 在 `127.0.0.1:18082` 前台启动 Go 服务，供启动器托管和停止。患者上传的影像
 保存在 `$HOME/.local/share/hemophilia-go/uploads`（原生文件系统、700 权限），不再写入项目所在盘。
+可选的本地环境变量（例如 `DEEPSEEK_API_KEY`、`CORS_ALLOWED_ORIGINS`）写在
+`$HOME/.local/share/hemophilia-go/env`，启动脚本会自动加载；未配置 AI key 时 AI 聊天接口
+返回 503，但其余功能不受影响。
 
 ```bash
 ./scripts/build-server.sh     # 交叉编译 .runtime/bin（Linux）和 bin/*.exe（Windows）
