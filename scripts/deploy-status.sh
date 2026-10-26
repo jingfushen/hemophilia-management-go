@@ -3,6 +3,8 @@
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+STATE_DIR="${HEMOPHILIA_STATE_DIR:-$HOME/.local/share/hemophilia-go}"
+DEMO_ENV="$STATE_DIR/secrets/demo.env"
 ADDR="${HEMOPHILIA_HTTP_ADDR:-127.0.0.1:18082}"
 BASE="http://$ADDR"
 
@@ -15,8 +17,8 @@ else
   echo "unreachable"
 fi
 
-if [ -f "$ROOT/.runtime/demo.env" ]; then
+if [ -f "$DEMO_ENV" ]; then
   echo
-  echo "demo accounts (.runtime/demo.env):"
-  grep '^DEMO_' "$ROOT/.runtime/demo.env"
+  echo "demo accounts ($DEMO_ENV):"
+  grep '^DEMO_' "$DEMO_ENV"
 fi

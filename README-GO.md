@@ -23,8 +23,8 @@ go test ./...
 - 在 `$HOME/.local/share/hemophilia-go/mysql` 初始化一个**私有 MySQL 8 实例**
   （端口 3307，仅监听 127.0.0.1），创建 `hemophilia_db` 并导入 `SQL/hemophilia_db.sql`；
 - 执行 `cmd/migrate` 幂等迁移，并创建演示患者/医生/管理员账号；
-- 生成运行密钥 `.runtime/auth.secret`、`.runtime/db.pass` 和演示账号
-  `.runtime/demo.env`（这些文件已被 `.gitignore` 忽略，禁止提交）；
+- 生成运行密钥和演示账号：`$HOME/.local/share/hemophilia-go/secrets/auth.secret`、
+  `db.pass`、`demo.env`（放在 WSL 原生文件系统并限制为 600，不进入仓库）；
 - 在 `127.0.0.1:18082` 前台启动 Go 服务，供启动器托管和停止。
 
 ```bash
@@ -38,7 +38,8 @@ go test ./...
 
 - 启动器项目卡片（统一入口，跳转到新版 Flutter 前端）：`http://localhost-a62d72b307.localhost:18001/`
 - 新版 Flutter 前端：`http://127.0.0.1:18082/flutter_web/`；旧版页面入口：`http://127.0.0.1:18082/index.html`
-- 演示账号保存在 `.runtime/demo.env`。这是本机演示部署，首次登录后请修改密码，
+- 演示账号保存在 `$HOME/.local/share/hemophilia-go/secrets/demo.env`（也可运行
+`./scripts/deploy-status.sh` 查看）。这是本机演示部署，首次登录后请修改密码，
   或按需删除演示账号；不要把这个 MySQL 实例/演示账号暴露到公网。
 
 本机 Go 工具链是 `D:\project-start\.tooling\go\bin\go.exe`（Windows 版），WSL
