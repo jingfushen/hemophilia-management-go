@@ -23,8 +23,9 @@ go test ./...
 - 在 `$HOME/.local/share/hemophilia-go/mysql` 初始化一个**私有 MySQL 8 实例**
   （端口 3307，仅监听 127.0.0.1），创建 `hemophilia_db` 并导入 `SQL/hemophilia_db.sql`；
 - 执行 `cmd/migrate` 幂等迁移，并创建演示患者/医生/管理员账号；
-- 生成运行密钥和演示账号：`$HOME/.local/share/hemophilia-go/secrets/auth.secret`、
-  `db.pass`、`demo.env`（放在 WSL 原生文件系统并限制为 600，不进入仓库）；
+- 生成运行密钥和账号：`$HOME/.local/share/hemophilia-go/secrets/` 下的
+  `auth.secret`、`db.pass`、`mysql-root.pass`、`demo.env`（原生文件系统、权限 600、
+  不进入仓库）。私有 MySQL 的 root 口令在首次启动时自动设置，空口令无法登录；
 - 在 `127.0.0.1:18082` 前台启动 Go 服务，供启动器托管和停止。
 
 ```bash

@@ -58,6 +58,12 @@ if [ ! -s "$SECRETS_DIR/db.pass" ]; then
 fi
 DB_PASS="$(cat "$SECRETS_DIR/db.pass")"
 
+if [ ! -s "$SECRETS_DIR/mysql-root.pass" ]; then
+  ( umask 077; random_hex 16 > "$SECRETS_DIR/mysql-root.pass" )
+  log "generated MySQL root password in $SECRETS_DIR/mysql-root.pass"
+fi
+ROOT_PASS="$(cat "$SECRETS_DIR/mysql-root.pass")"
+
 if [ ! -s "$SECRETS_DIR/demo.env" ]; then
   ( umask 077; cat > "$SECRETS_DIR/demo.env" <<EOF
 # Generated demo accounts for the local deployment. Gitignored.
@@ -83,7 +89,16 @@ if [ ! -d "$DB_DIR/data/mysql" ]; then
     --datadir="$DB_DIR/data" --log-error="$DB_DIR/init.log"
 fi
 
-mysql_ping() { "$MYSQLADMIN" --no-defaults --socket="$DB_DIR/mysql.sock" -uroot ping >/dev/null 2>&1; }
+mysql_ping() {
+  if MYSQL_PWD="$ROOT_PASS" "$MYSQLADMIN" --no-defaults --socket="$DB_DIR/mysql.sock" -uroot ping >/dev/null 2>&1; then
+    return 0
+  fi
+  MYSQL_PWD='' "$MYSQLADMIN" --no-defaults --socket="$DB_DIR/mysql.sock" -uroot ping >/dev/null 2>&1
+}
+
+root_mysql() {
+  MYSQL_PWD="$ROOT_PASS" "$MYSQL" --no-defaults --socket="$DB_DIR/mysql.sock" -uroot "$@"
+}
 
 if ! mysql_ping; then
   log "starting MySQL on 127.0.0.1:$DB_PORT"
@@ -107,9 +122,22 @@ if ! mysql_ping; then
   fi
 fi
 
-if ! "$MYSQL" --no-defaults --socket="$DB_DIR/mysql.sock" -uroot -e "USE $DB_NAME" >/dev/null 2>&1; then
+# A freshly initialized MySQL has an empty root password. Set the generated
+# one before doing anything else so loopback TCP clients cannot log in as root.
+if MYSQL_PWD='' "$MYSQL" --no-defaults --socket="$DB_DIR/mysql.sock" -uroot -e "SELECT 1" >/dev/null 2>&1; then
+  log "setting private MySQL root password"
+  MYSQL_PWD='' "$MYSQL" --no-defaults --socket="$DB_DIR/mysql.sock" -uroot \
+    -e "ALTER USER 'root'@'localhost' IDENTIFIED BY '$ROOT_PASS'; FLUSH PRIVILEGES;"
+fi
+for _ in $(seq 1 20); do
+  if root_mysql -e "SELECT 1" >/dev/null 2>&1; then break; fi
+  sleep 0.25
+done
+chmod 600 "$SECRETS_DIR/mysql-root.pass" 2>/dev/null || true
+
+if ! root_mysql -e "USE $DB_NAME" >/dev/null 2>&1; then
   log "creating database and application user (first run)"
-  "$MYSQL" --no-defaults --socket="$DB_DIR/mysql.sock" -uroot <<SQL
+  root_mysql <<SQL
 CREATE DATABASE IF NOT EXISTS \`$DB_NAME\` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 CREATE USER IF NOT EXISTS '$DB_USER'@'127.0.0.1' IDENTIFIED BY '$DB_PASS';
 CREATE USER IF NOT EXISTS '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';
@@ -120,11 +148,11 @@ GRANT ALL PRIVILEGES ON \`$DB_NAME\`.* TO '$DB_USER'@'localhost';
 FLUSH PRIVILEGES;
 SQL
   log "importing SQL/hemophilia_db.sql"
-  "$MYSQL" --no-defaults --socket="$DB_DIR/mysql.sock" -uroot "$DB_NAME" < "$ROOT/SQL/hemophilia_db.sql"
+  root_mysql "$DB_NAME" < "$ROOT/SQL/hemophilia_db.sql"
 fi
 
 # Keep the password in sync when .runtime/db.pass is regenerated.
-"$MYSQL" --no-defaults --socket="$DB_DIR/mysql.sock" -uroot <<SQL >/dev/null
+root_mysql <<SQL >/dev/null
 ALTER USER '$DB_USER'@'127.0.0.1' IDENTIFIED BY '$DB_PASS';
 ALTER USER '$DB_USER'@'localhost' IDENTIFIED BY '$DB_PASS';
 SQL
