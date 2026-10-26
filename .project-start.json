@@ -11,5 +11,5 @@
     "cd '/mnt/d/project-start/血友病管理系统' && exec ./scripts/deploy-start.sh"
   ],
   "cwd": ".",
-  "url": "http://127.0.0.1:18082/"
+  "url": "http://127.0.0.1:18082/flutter_web/"
 }

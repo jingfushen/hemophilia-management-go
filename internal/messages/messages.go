@@ -230,7 +230,9 @@ ORDER BY pm.created_at DESC`
 		return
 	}
 	defer rows.Close()
-	items, err := scanMessages(rows, false)
+	// The legacy PHP patient endpoint includes the doctor reply in each
+	// message, and the Flutter patient UI renders it. Do not drop it here.
+	items, err := scanMessages(rows, true)
 	if err != nil {
 		writeResponse(w, http.StatusInternalServerError, false, "获取失败，请稍后重试", nil)
 		return

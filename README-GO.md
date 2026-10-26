@@ -36,8 +36,8 @@ go test ./...
 
 访问入口：
 
-- 启动器项目卡片（统一入口）：`http://localhost-a62d72b307.localhost:18001/`
-- 直接访问：`http://127.0.0.1:18082/`；新版 Flutter 前端：`/flutter_web/`
+- 启动器项目卡片（统一入口，跳转到新版 Flutter 前端）：`http://localhost-a62d72b307.localhost:18001/`
+- 新版 Flutter 前端：`http://127.0.0.1:18082/flutter_web/`；旧版页面入口：`http://127.0.0.1:18082/index.html`
 - 演示账号保存在 `.runtime/demo.env`。这是本机演示部署，首次登录后请修改密码，
   或按需删除演示账号；不要把这个 MySQL 实例/演示账号暴露到公网。
 
