@@ -19,7 +19,6 @@ SECRETS_DIR="$STATE_DIR/secrets"
 LOGS="$STATE_DIR/logs"
 UPLOAD_DIR="$STATE_DIR/uploads"
 DB_DIR="${HEMOPHILIA_DB_DIR:-$STATE_DIR/mysql}"
-DB_PORT="${HEMOPHILIA_DB_PORT:-3307}"
 
 # Optional local overrides (for example DEEPSEEK_API_KEY). The file lives next
 # to the other generated state and is never committed.
@@ -34,6 +33,8 @@ EOF
 fi
 # shellcheck disable=SC1090
 set -a; . "$STATE_DIR/env"; set +a
+# Resolve after the env file so HEMOPHILIA_DB_PORT can override the default.
+DB_PORT="${HEMOPHILIA_DB_PORT:-3307}"
 DB_NAME="hemophilia_db"
 DB_USER="hemophilia"
 MYSQLD="${MYSQLD:-/usr/sbin/mysqld}"
